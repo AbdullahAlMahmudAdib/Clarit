@@ -1,0 +1,6 @@
+{
+  "tool": "tools/remote_probe.cpp",
+  "compiled_with": "g++ -O2 -std=c++20 -I engine/src -I engine/include -I $OVABS/include tools/remote_probe.cpp engine/src/ov_engine.cpp engine/src/cl_engine.cpp engine/src/util.cpp engine/src/colour.cpp -L$OVABS/libs -Wl,-rpath,$OVABS/libs -l:libopenvino.so.2651 -l:libOpenCL.so.1 -ldl -pthread",
+  "output": "see docs/phase3-report.md; raw tail below",
+  "raw_tail": "[lucid-engine] OpenCL device: Intel(R) UHD Graphics driver 26.05.037020\ndevice=Intel(R) UHD Graphics driver=26.05.037020\nnormal_gpu p50=36.569 ms\nremote_vs_normal MAE=0.000000 MAX=0.000000\nremote_mutation_mean_abs_delta=69.4006 (must be > 1.0 for true sharing)\nremote_gpu p50=36.191 ms\nusm_alloc UNAVAILABLE (loader ext lookup: alloc=(nil) free=(nil) rc=0)\nREMOTE_PROBE_PASS\n"
+}

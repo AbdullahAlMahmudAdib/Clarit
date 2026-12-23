@@ -1,0 +1,378 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>WGPU-SPIKE</title>
+<style>body{margin:0;background:#111;color:#ddd}canvas{display:block}pre{font-size:11px;white-space:pre-wrap}</style></head>
+<body>
+<video id="vid" muted loop playsinline autoplay src="testsrc-640x360.mp4" width="640" height="360"></video>
+<canvas id="out" width="1280" height="720"></canvas>
+<pre id="log"></pre>
+<script type="module">
+const W=640,H=360,TW=320,TH=180,OW=1280,OH=720;
+const params=new URLSearchParams(location.search);
+const mode=params.get("mode")||"bench";
+const logEl=document.getElementById("log");
+const log=s=>{logEl.textContent+=s+"\n";};
+function stats(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const q=p=>s[Math.min(s.length-1,Math.max(0,Math.ceil(p/100*s.length)-1))];return{p50:q(50),p95:q(95),mean:a.reduce((x,y)=>x+y,0)/a.length,n:a.length};}
+try{
+  if(!navigator.gpu) throw new Error("no navigator.gpu");
+  const adapter=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});
+  if(!adapter) throw new Error("no adapter");
+  const info=adapter.info||{};
+  const wantF16=params.get("f16")==="1" && adapter.features.has("shader-f16");
+  const device=await adapter.requestDevice(wantF16?{requiredFeatures:["shader-f16"]}:{});
+  const gpuErrors=[];
+  device.onUncapturedError=e=>{gpuErrors.push(String(e.error?.message||e.error)); log("GPUERR "+gpuErrors[gpuErrors.length-1]);};
+  const adinfo={vendor:info.vendor||"",architecture:info.architecture||"",device:info.device||"",description:info.description||"",shaderF16:adapter.features.has("shader-f16")};
+  log("adapter "+JSON.stringify(adinfo));
+
+  const manifest=await (await fetch("weights.json")).json();
+  const wbin=await (await fetch("weights.bin")).arrayBuffer();
+  const wbuf={};
+  const wbuf16={};
+  for(const t of manifest){
+    const b=device.createBuffer({size:t.numel*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    device.queue.writeBuffer(b,0,wbin,t.offset,t.numel*4);
+    wbuf[t.key]=b;
+    if(wantF16){
+      const f32=new Float32Array(wbin.slice(t.offset,t.offset+t.numel*4));
+      const h=new Float16Array(t.numel);
+      for(let i=0;i<t.numel;i++) h[i]=f32[i];
+      const b16=device.createBuffer({size:t.numel*2,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+      device.queue.writeBuffer(b16,0,h.buffer,0,t.numel*2);
+      wbuf16[t.key]=b16;
+    }
+  }
+  const mkbuf=(n)=>device.createBuffer({size:n*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+  const inRGB=mkbuf(W*H*3), buf12=mkbuf(TW*TH*12), trunkA=mkbuf(TW*TH*48), trunkB=mkbuf(TW*TH*48);
+  const srcTex=device.createTexture({size:[W,H],format:"rgba16float",usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC});
+  const outTex=device.createTexture({size:[OW,OH],format:"rgba8unorm",usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC});
+  const sampler=device.createSampler({magFilter:"linear",minFilter:"linear",addressModeU:"clamp-to-edge",addressModeV:"clamp-to-edge"});
+
+  // Pass 0 (fragment): external source -> rgba16float texture (upstream-probe pattern).
+  const quad=`struct VO{@builtin(position) p:vec4f,@location(0) uv:vec2f};
+    @vertex fn vs(@builtin(vertex_index) i:u32)->VO{var P=array(vec2f(-1.,-1.),vec2f(1.,-1.),vec2f(-1.,3.),vec2f(1.,3.));var o:VO;o.p=vec4f(P[i],0.,1.);o.uv=vec2f(P[i].x,P[i].y)*0.5+0.5;return o;}`;
+  const modInput=device.createShaderModule({code:quad+`
+    @group(0)@binding(0) var samp:sampler; @group(0)@binding(1) var ext:texture_external;
+    @fragment fn fs(@location(0) uv:vec2f)->@location(0) vec4f{return textureSampleBaseClampToEdge(ext,samp,vec2f(uv.x,1.0-uv.y));}`});
+  const pipeInput=device.createRenderPipeline({layout:"auto",vertex:{module:modInput,entryPoint:"vs"},
+    fragment:{module:modInput,entryPoint:"fs",targets:[{format:"rgba16float"}]},
+    primitive:{topology:"triangle-strip"}});
+
+  const modDisplay=device.createShaderModule({code:quad+`
+    @group(0)@binding(0) var samplerExt:sampler;
+    @group(0)@binding(1) var tex:texture_2d<f32>;
+    @fragment fn fs(@location(0) uv:vec2f)->@location(0) vec4f{return textureSample(tex,samplerExt,uv);}`});
+  const ctx=document.getElementById("out").getContext("webgpu");
+  const canvasFmt=navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device,format:canvasFmt,alphaMode:"opaque"});
+  const pipeDisplay=device.createRenderPipeline({layout:"auto",vertex:{module:modDisplay,entryPoint:"vs"},
+    fragment:{module:modDisplay,entryPoint:"fs",targets:[{format:canvasFmt}]},
+    primitive:{topology:"triangle-strip"}});
+
+  const shaderModules=[modInput,modDisplay];
+  function computePipe(code){
+    const m=device.createShaderModule({code});
+    shaderModules.push(m);
+    return device.createComputePipeline({layout:"auto",compute:{module:m,entryPoint:"main"}});
+  }
+  // tex -> inRGB
+  const pipeTex2Buf=computePipe(`
+    @group(0)@binding(0) var tex:texture_2d<f32>; @group(0)@binding(1) var<storage, read_write> dst:array<f32>;
+    @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+      let n=${W*H*3}u; if(id.x>=n){return;}
+      let pix=id.x/3u; let ch=id.x%3u; let x=pix%${W}u; let y=pix/${W}u;
+      dst[((ch*${H}u)+y)*${W}u+x]=textureLoad(tex,vec2<i32>(i32(x),i32(y)),0)[ch];}`);
+  // pixel_unshuffle(2): inRGB(W,H,3) -> buf12(TW,TH,12), torch ordering c*4+dy*2+dx
+  const pipeUnshuffle=computePipe(`
+    @group(0)@binding(0) var<storage, read> src:array<f32>; @group(0)@binding(1) var<storage, read_write> dst:array<f32>;
+    @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+      let n=${TW*TH*12}u; if(id.x>=n){return;}
+      let oc=id.x/${TW*TH}u; let rem=id.x%${TW*TH}u; let y=rem/${TW}u; let x=rem%${TW}u;
+      let c=oc/4u; let dy=(oc%4u)/2u; let dx=oc%2u;
+      dst[id.x]=src[((c*${H}u+(2u*y+dy)))*${W}u+(2u*x+dx)];}`);
+  function convCode(inCh,outCh,K,leaky,resW,resH){
+    const R=K/2|0;
+    return `
+    @group(0)@binding(0) var<storage, read> src:array<f32>;
+    @group(0)@binding(1) var<storage, read> wt:array<f32>;
+    @group(0)@binding(2) var<storage, read> bs:array<f32>;
+    @group(0)@binding(3) var<storage, read_write> dst:array<f32>;
+    @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+      let total=${resW*resH*outCh}u; if(id.x>=total){return;}
+      let oc=id.x/${resW*resH}u; let rem=id.x%${resW*resH}u; let y=i32(rem/${resW}u); let x=i32(rem%${resW}u);
+      var acc=bs[oc];
+      for(var ic=0u; ic<${inCh}u; ic++){
+        for(var ky=0; ky<${K}; ky++){
+          for(var kx=0; kx<${K}; kx++){
+            let ix=x+kx-${R}; let iy=y+ky-${R};
+            if(ix>=0 && iy>=0 && ix<${resW} && iy<${resH}){
+              let w=wt[(((oc*${inCh}u+ic)*${K}u+u32(ky))*${K}u+u32(kx))];
+              acc += w * src[((ic*${resH}u+u32(iy)))*${resW}u+u32(ix)];
+            }
+          }
+        }
+      }
+      ${leaky?`if(acc<0.0){acc*=0.1;}`:""}
+      dst[id.x]=acc;}`;
+  }
+  const pipeFinal=computePipe(`
+    @group(0)@binding(0) var<storage, read> base:array<f32>;
+    @group(0)@binding(1) var<storage, read> res:array<f32>;
+    @group(0)@binding(2) var outT:texture_storage_2d<rgba8unorm,write>;
+    @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+      let n=${OW*OH}u; if(id.x>=n){return;}
+      let x=i32(id.x%${OW}u); let y=i32(id.x/${OW}u);
+      let sx=clamp((f32(x)+0.5)*0.5-0.5,0.0,${(W-1)}.0);
+      let sy=clamp((f32(y)+0.5)*0.5-0.5,0.0,${(H-1)}.0);
+      let x0=i32(floor(sx)); let y0=i32(floor(sy));
+      let x1=min(x0+1,${W-1}); let y1=min(y0+1,${H-1});
+      let fx=sx-f32(x0); let fy=sy-f32(y0);
+      let ty=u32(y)/4u; let tx=u32(x)/4u; let sy4=u32(y)%4u; let sx4=u32(x)%4u;
+      var rgb=vec3f(0.0);
+      for(var c=0u;c<3u;c++){
+        let i00=base[((c*${H}u+u32(y0)))*${W}u+u32(x0)];
+        let i10=base[((c*${H}u+u32(y0)))*${W}u+u32(x1)];
+        let i01=base[((c*${H}u+u32(y1)))*${W}u+u32(x0)];
+        let i11=base[((c*${H}u+u32(y1)))*${W}u+u32(x1)];
+        let b=mix(mix(i00,i10,fx),mix(i01,i11,fx),fy);
+        let r=res[(((c*16u+sy4*4u+sx4)*${TH}u)+ty)*${TW}u+tx];
+        rgb[c]=clamp((b+r)*255.0,0.0,255.0)/255.0;
+      }
+      textureStore(outT,vec2<i32>(x,y),vec4f(rgb,1.0));}`);
+
+  // --- f16-storage variant (shader-f16): same math, f16 weights/activations ---
+  function convCodeF16(inCh,outCh,K,leaky,resW,resH){
+    const R=K/2|0;
+    return `enable f16;
+    @group(0)@binding(0) var<storage, read> src:array<f16>;
+    @group(0)@binding(1) var<storage, read> wt:array<f16>;
+    @group(0)@binding(2) var<storage, read> bs:array<f16>;
+    @group(0)@binding(3) var<storage, read_write> dst:array<f16>;
+    @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+      let total=${resW*resH*outCh}u; if(id.x>=total){return;}
+      let oc=id.x/${resW*resH}u; let rem=id.x%${resW*resH}u; let y=i32(rem/${resW}u); let x=i32(rem%${resW}u);
+      var acc=f32(bs[oc]);
+      for(var ic=0u; ic<${inCh}u; ic++){
+        for(var ky=0; ky<${K}; ky++){
+          for(var kx=0; kx<${K}; kx++){
+            let ix=x+kx-${R}; let iy=y+ky-${R};
+            if(ix>=0 && iy>=0 && ix<${resW} && iy<${resH}){
+              let w=f32(wt[(((oc*${inCh}u+ic)*${K}u+u32(ky))*${K}u+u32(kx))]);
+              acc += w * f32(src[((ic*${resH}u+u32(iy)))*${resW}u+u32(ix)]);
+            }
+          }
+        }
+      }
+      ${leaky?`if(acc<0.0){acc*=0.1;}`:""}
+      dst[id.x]=f16(acc);}`;
+  }
+  const pipeFeat=computePipe(convCode(12,48,3,true,TW,TH));
+  const pipeBlock=computePipe(convCode(48,48,3,true,TW,TH));
+  const pipeFusion=computePipe(convCode(48,48,1,false,TW,TH));
+  const pipeUp=computePipe(convCode(48,48,3,false,TW,TH));
+  for(const m of shaderModules){
+    const info=await m.getCompilationInfo();
+    for(const msg of info.messages){ if(msg.type==="error") gpuErrors.push(`shader@${msg.lineNum}:${msg.linePos} ${msg.message}`); }
+  }
+  if(gpuErrors.length) log("SHADER ERRORS: "+gpuErrors.join(" | "));
+  function convPass(enc,pipe,wsrc,wkey,bkey,wdst,outCh){
+    const total=TW*TH*outCh;
+    const bg=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[
+      {binding:0,resource:{buffer:wsrc}},{binding:1,resource:{buffer:wbuf[wkey]}},{binding:2,resource:{buffer:wbuf[bkey]}},{binding:3,resource:{buffer:wdst}}]});
+    const p=enc.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0,bg);
+    p.dispatchWorkgroups(Math.ceil(total/256)); p.end();
+  }
+  const stageFeat=device.createBuffer({size:TW*TH*48*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const stageResid=device.createBuffer({size:TW*TH*48*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  function runChain(extTex){
+    const enc=device.createCommandEncoder();
+    { // input fragment
+      const bg=device.createBindGroup({layout:pipeInput.getBindGroupLayout(0),entries:[
+        {binding:0,resource:sampler},{binding:1,resource:extTex}]});
+      const p=enc.beginRenderPass({colorAttachments:[{view:srcTex.createView(),loadOp:"clear",clearValue:{r:0,g:0,b:0,a:1},storeOp:"store"}]});
+      p.setPipeline(pipeInput); p.setBindGroup(0,bg); p.draw(4); p.end();
+    }
+    const disp=(pipe,n,entries)=>{
+      const bg=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries});
+      const p=enc.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0,bg);
+      p.dispatchWorkgroups(Math.ceil(n/256)); p.end(); };
+    disp(pipeTex2Buf,W*H*3,[{binding:0,resource:srcTex.createView()},{binding:1,resource:{buffer:inRGB}}]);
+    disp(pipeUnshuffle,TW*TH*12,[{binding:0,resource:{buffer:inRGB}},{binding:1,resource:{buffer:buf12}}]);
+    convPass(enc,pipeFeat,buf12,"feat_extract.rbr_reparam.weight","feat_extract.rbr_reparam.bias",trunkA,48);
+    if(window.__DEBUG_READBACK__) enc.copyBufferToBuffer(trunkA,0,stageFeat,0,TW*TH*48*4);
+    let src=trunkA,dst=trunkB;
+    for(let i=0;i<6;i++){ convPass(enc,pipeBlock,src,`forward_net.${i}.rbr_reparam.weight`,`forward_net.${i}.rbr_reparam.bias`,dst,48); const t=src;src=dst;dst=t; }
+    convPass(enc,pipeFusion,src,"fusion.weight","fusion.bias",dst,48);
+    const t2=src;src=dst;dst=t2;
+    convPass(enc,pipeUp,src,"upsampler.0.weight","upsampler.0.bias",dst,48);
+    const residual=dst;
+    if(window.__DEBUG_READBACK__) enc.copyBufferToBuffer(residual,0,stageResid,0,TW*TH*48*4);
+    disp(pipeFinal,OW*OH,[{binding:0,resource:{buffer:inRGB}},{binding:1,resource:{buffer:residual}},{binding:2,resource:outTex.createView()}]);
+    { // display
+      const bg=device.createBindGroup({layout:pipeDisplay.getBindGroupLayout(0),entries:[
+        {binding:0,resource:sampler},{binding:1,resource:outTex.createView()}]});
+      const p=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),loadOp:"clear",clearValue:{r:0,g:0,b:0,a:1},storeOp:"store"}]});
+      p.setPipeline(pipeDisplay); p.setBindGroup(0,bg); p.draw(4); p.end();
+    }
+    device.queue.submit([enc.finish()]);
+    return device.queue.onSubmittedWorkDone();
+  }
+
+  // ---- f16 complete-loop path (mode=f16 or f16=1 in bench) ----
+  let f16pipes=null, f16buf=null;
+  if(wantF16){
+    const mk=async(code)=>{ const m=device.createShaderModule({code}); shaderModules.push(m); return device.createComputePipeline({layout:"auto",compute:{module:m,entryPoint:"main"}}); };
+    // Input conversion: inRGB f32 -> f16 buffer; unshuffle f16.
+    const pipeIn16=await mk(`enable f16;
+      @group(0)@binding(0) var<storage, read> src:array<f32>; @group(0)@binding(1) var<storage, read_write> dst:array<f16>;
+      @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+        let n=${W*H*3}u; if(id.x>=n){return;} dst[id.x]=f16(src[id.x]);}`);
+    const pipeUnshuf16=await mk(`enable f16;
+      @group(0)@binding(0) var<storage, read> src:array<f16>; @group(0)@binding(1) var<storage, read_write> dst:array<f16>;
+      @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+        let n=${TW*TH*12}u; if(id.x>=n){return;}
+        let oc=id.x/${TW*TH}u; let rem=id.x%${TW*TH}u; let y=rem/${TW}u; let x=rem%${TW}u;
+        let c=oc/4u; let dy=(oc%4u)/2u; let dx=oc%2u;
+        dst[id.x]=src[((c*${H}u+(2u*y+dy)))*${W}u+(2u*x+dx)];}`);
+    const pFeat=await mk(convCodeF16(12,48,3,true,TW,TH));
+    const pBlock=await mk(convCodeF16(48,48,3,true,TW,TH));
+    const pFusion=await mk(convCodeF16(48,48,1,false,TW,TH));
+    const pUp=await mk(convCodeF16(48,48,3,false,TW,TH));
+    // Final combine in f16: read f16 base + f16 residual -> rgba8 texture.
+    const pipeFinal16=await mk(`enable f16;
+      @group(0)@binding(0) var<storage, read> base:array<f16>;
+      @group(0)@binding(1) var<storage, read> res:array<f16>;
+      @group(0)@binding(2) var outT:texture_storage_2d<rgba8unorm,write>;
+      @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3<u32>){
+        let n=${OW*OH}u; if(id.x>=n){return;}
+        let x=i32(id.x%${OW}u); let y=i32(id.x/${OW}u);
+        let sx=clamp((f32(x)+0.5)*0.5-0.5,0.0,${(W-1)}.0);
+        let sy=clamp((f32(y)+0.5)*0.5-0.5,0.0,${(H-1)}.0);
+        let x0=i32(floor(sx)); let y0=i32(floor(sy));
+        let x1=min(x0+1,${W-1}); let y1=min(y0+1,${H-1});
+        let fx=sx-f32(x0); let fy=sy-f32(y0);
+        let ty=u32(y)/4u; let tx=u32(x)/4u; let sy4=u32(y)%4u; let sx4=u32(x)%4u;
+        var rgb=vec3f(0.0);
+        for(var c=0u;c<3u;c++){
+          let i00=f32(base[((c*${H}u+u32(y0)))*${W}u+u32(x0)]);
+          let i10=f32(base[((c*${H}u+u32(y0)))*${W}u+u32(x1)]);
+          let i01=f32(base[((c*${H}u+u32(y1)))*${W}u+u32(x0)]);
+          let i11=f32(base[((c*${H}u+u32(y1)))*${W}u+u32(x1)]);
+          let b=mix(mix(i00,i10,fx),mix(i01,i11,fx),fy);
+          let r=f32(res[(((c*16u+sy4*4u+sx4)*${TH}u)+ty)*${TW}u+tx]);
+          rgb[c]=clamp((b+r)*255.0,0.0,255.0)/255.0;
+        }
+        textureStore(outT,vec2<i32>(x,y),vec4f(rgb,1.0));}`);
+    f16pipes={pipeIn16,pipeUnshuf16,pFeat,pBlock,pFusion,pUp,pipeFinal16};
+    const mkb=(n)=>{ const sz=Math.max(2,(n*2+1)&~1); return device.createBuffer({size:sz,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}); };
+    f16buf={inRGB16:mkb(W*H*3), buf12_16:mkb(TW*TH*12), a:mkb(TW*TH*48), b:mkb(TW*TH*48)};
+  }
+  async function runChainF16(extTex){
+    const {pipeIn16,pipeUnshuf16,pFeat,pBlock,pFusion,pUp,pipeFinal16}=f16pipes;
+    const enc=device.createCommandEncoder();
+    { const bg=device.createBindGroup({layout:pipeInput.getBindGroupLayout(0),entries:[
+        {binding:0,resource:sampler},{binding:1,resource:extTex}]});
+      const p=enc.beginRenderPass({colorAttachments:[{view:srcTex.createView(),loadOp:"clear",clearValue:{r:0,g:0,b:0,a:1},storeOp:"store"}]});
+      p.setPipeline(pipeInput); p.setBindGroup(0,bg); p.draw(4); p.end(); }
+    const disp=(pipe,n,entries)=>{
+      const bg=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries});
+      const p=enc.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0,bg);
+      p.dispatchWorkgroups(Math.ceil(n/256)); p.end(); };
+    disp(pipeTex2Buf,W*H*3,[{binding:0,resource:srcTex.createView()},{binding:1,resource:{buffer:inRGB}}]);
+    disp(pipeIn16,W*H*3,[{binding:0,resource:{buffer:inRGB}},{binding:1,resource:{buffer:f16buf.inRGB16}}]);
+    disp(pipeUnshuf16,TW*TH*12,[{binding:0,resource:{buffer:f16buf.inRGB16}},{binding:1,resource:{buffer:f16buf.buf12_16}}]);
+    const conv16=(pipe,wsrc,wkey,bkey,wdst,outCh)=>{
+      const total=TW*TH*outCh;
+      const bg=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[
+        {binding:0,resource:{buffer:wsrc}},{binding:1,resource:{buffer:wbuf16[wkey]}},{binding:2,resource:{buffer:wbuf16[bkey]}},{binding:3,resource:{buffer:wdst}}]});
+      const p=enc.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0,bg);
+      p.dispatchWorkgroups(Math.ceil(total/256)); p.end(); };
+    conv16(pFeat,f16buf.buf12_16,"feat_extract.rbr_reparam.weight","feat_extract.rbr_reparam.bias",f16buf.a,48);
+    let src=f16buf.a,dst=f16buf.b;
+    for(let i=0;i<6;i++){ conv16(pBlock,src,`forward_net.${i}.rbr_reparam.weight`,`forward_net.${i}.rbr_reparam.bias`,dst,48); const t=src;src=dst;dst=t; }
+    conv16(pFusion,src,"fusion.weight","fusion.bias",dst,48); { const t=src;src=dst;dst=t; }
+    conv16(pUp,src,"upsampler.0.weight","upsampler.0.bias",dst,48);
+    disp(pipeFinal16,OW*OH,[{binding:0,resource:{buffer:inRGB}},{binding:1,resource:{buffer:dst}},{binding:2,resource:outTex.createView()}]);
+    { const bg=device.createBindGroup({layout:pipeDisplay.getBindGroupLayout(0),entries:[
+        {binding:0,resource:sampler},{binding:1,resource:outTex.createView()}]});
+      const p=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),loadOp:"clear",clearValue:{r:0,g:0,b:0,a:1},storeOp:"store"}]});
+      p.setPipeline(pipeDisplay); p.setBindGroup(0,bg); p.draw(4); p.end(); }
+    device.queue.submit([enc.finish()]);
+    return device.queue.onSubmittedWorkDone();
+  }
+  const runActive=wantF16?runChainF16:runChain;
+
+  if(mode==="check"){
+    const raw=new Uint8Array(await (await fetch("pattern.rgb")).arrayBuffer());
+    const px=new Uint8ClampedArray(W*H*4);
+    for(let i=0;i<W*H;i++){px[i*4]=raw[i*3];px[i*4+1]=raw[i*3+1];px[i*4+2]=raw[i*3+2];px[i*4+3]=255;}
+    const vf=new VideoFrame(px.buffer,{format:"RGBA",codedWidth:W,codedHeight:H,timestamp:0});
+    const ext=device.importExternalTexture({source:vf});
+    window.__DEBUG_READBACK__=true;
+    device.pushErrorScope("validation");
+    await runChain(ext);
+    const valErr=await device.popErrorScope();
+    if(valErr) gpuErrors.push("validation: "+(valErr.message||valErr));
+    const staging=device.createBuffer({size:OW*OH*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const enc=device.createCommandEncoder();
+    enc.copyTextureToBuffer({texture:outTex},{buffer:staging,bytesPerRow:OW*4},{width:OW,height:OH});
+    device.queue.submit([enc.finish()]);
+    await staging.mapAsync(GPUMapMode.READ);
+    const data=new Uint8Array(staging.getMappedRange()).slice();
+    const samples=[];
+    for(let i=0;i<OW*OH;i+=9973){ samples.push([i, data[i*4],data[i*4+1],data[i*4+2]]); }
+    // Debug readbacks: inRGB buffer sum (first 65536 floats) + srcTex copy.
+    const st2=device.createBuffer({size:65536*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const enc2=device.createCommandEncoder(); enc2.copyBufferToBuffer(inRGB,0,st2,0,65536*4);
+    device.queue.submit([enc2.finish()]); await st2.mapAsync(GPUMapMode.READ);
+    const inArr=new Float32Array(st2.getMappedRange().slice());
+    let inSum=0,inMax=0; for(const v of inArr){inSum+=v; if(v>inMax)inMax=v;}
+    const st3=device.createBuffer({size:W*H*8,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const enc3=device.createCommandEncoder();
+    enc3.copyTextureToBuffer({texture:srcTex},{buffer:st3,bytesPerRow:W*8},{width:W,height:H});
+    device.queue.submit([enc3.finish()]); await st3.mapAsync(GPUMapMode.READ);
+    const srcArr=new Float16Array(st3.getMappedRange().slice());
+    let srcSum=0; for(let i=0;i<srcArr.length;i+=4) srcSum+=srcArr[i]+srcArr[i+1]+srcArr[i+2];
+    await stageFeat.mapAsync(GPUMapMode.READ);
+    const featArr=new Float32Array(stageFeat.getMappedRange().slice());
+    await stageResid.mapAsync(GPUMapMode.READ);
+    const residArr=new Float32Array(stageResid.getMappedRange().slice());
+    const probePts=[[0,0,0],[1,10,20],[47,179,319],[13,100,100],[5,1,1]];
+    const probe=(arr)=>probePts.map(([oc,y,x])=>arr[((oc*TH)+y)*TW+x]);
+    window.__RESULTS__={adapter:adinfo,mode:"check",samples,gpuErrors,inSum,inMax,inHead:Array.from(inArr.slice(0,12)),srcSum,srcHead:Array.from(srcArr.slice(0,8)),featProbe:probe(featArr),residProbe:probe(residArr)};
+    log("CHECK DONE samples="+samples.length);
+    document.title="DONE";
+  } else {
+    const vid=document.getElementById("vid");
+    await vid.play().catch(()=>{});
+    const latDone=[],latPres=[]; let busy=false,frames=0,dropped=0,vidFrames=0,lastMedia=-1,zeroCopy=null;
+    await new Promise(resolve=>{
+      const t0=performance.now();
+      function step(now,meta){
+        if(meta && meta.mediaTime!==undefined && meta.mediaTime!==lastMedia){vidFrames++;lastMedia=meta.mediaTime;}
+        if(performance.now()-t0>8000){resolve();return;}
+        if("requestVideoFrameCallback" in HTMLVideoElement.prototype) vid.requestVideoFrameCallback(step);
+        if(busy){dropped++;return;}
+        busy=true; frames++;
+        const tCap=performance.now();
+        let ext;
+        try{ ext=device.importExternalTexture({source:vid}); if(zeroCopy===null&&"isZeroCopy" in ext) zeroCopy=ext.isZeroCopy; }
+        catch(e){ busy=false; return; }
+        runActive(ext).then(()=>{
+          const tDone=performance.now(); latDone.push(tDone-tCap);
+          requestAnimationFrame(()=>{ latPres.push(performance.now()-tCap); busy=false; });
+        });
+      }
+      if("requestVideoFrameCallback" in HTMLVideoElement.prototype) vid.requestVideoFrameCallback(step);
+      else (function raf(){ requestAnimationFrame(raf); log("no rVFC"); })();
+    });
+    window.__RESULTS__={adapter:adinfo,mode:wantF16?"bench-f16":"bench",f16:wantF16,gpuErrors,frames,dropped,videoFrames:vidFrames,zeroCopy,
+      captureToSubmittedDoneMs:stats(latDone),captureToPresentedRafMs:stats(latPres)};
+    log("BENCH DONE "+JSON.stringify(window.__RESULTS__));
+    document.title="DONE";
+  }
+}catch(e){
+  window.__RESULTS__={error:String(e&&e.stack||e)};
+  log("ERROR "+window.__RESULTS__.error);
+  document.title="ERROR";
+}
+</script></body></html>

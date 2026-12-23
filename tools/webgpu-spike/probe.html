@@ -1,0 +1,7 @@
+<!doctype html><script type="module">
+try{
+  const a=await navigator.gpu?.requestAdapter({powerPreference:"high-performance"});
+  window.__RESULTS__={hasGpu:!!navigator.gpu, adapter:a?{vendor:a.info?.vendor,architecture:a.info?.architecture,device:a.info?.device,description:a.info?.description}:null};
+}catch(e){window.__RESULTS__={error:String(e)};}
+document.title="DONE";
+</script>

@@ -1,0 +1,30 @@
+{
+  "result": {
+    "adapter": {
+      "vendor": "intel",
+      "architecture": "gen-12lp",
+      "device": "",
+      "description": "",
+      "shaderF16": true
+    },
+    "mode": "bench",
+    "gpuErrors": [],
+    "frames": 16,
+    "dropped": 31,
+    "videoFrames": 48,
+    "zeroCopy": null,
+    "captureToSubmittedDoneMs": {
+      "p50": 470.7000000178814,
+      "p95": 529.4000000059605,
+      "mean": 474.3312499988824,
+      "n": 16
+    },
+    "captureToPresentedRafMs": {
+      "p50": 472,
+      "p95": 530.7999999821186,
+      "mean": 476.6666666666667,
+      "n": 15
+    }
+  },
+  "logs": []
+}

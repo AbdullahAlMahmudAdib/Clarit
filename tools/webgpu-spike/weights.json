@@ -1,0 +1,173 @@
+[
+ {
+  "key": "feat_extract.rbr_reparam.weight",
+  "shape": [
+   48,
+   12,
+   3,
+   3
+  ],
+  "offset": 0,
+  "numel": 5184
+ },
+ {
+  "key": "feat_extract.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 20736,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.0.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 20928,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.0.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 103872,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.1.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 104064,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.1.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 187008,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.2.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 187200,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.2.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 270144,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.3.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 270336,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.3.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 353280,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.4.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 353472,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.4.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 436416,
+  "numel": 48
+ },
+ {
+  "key": "forward_net.5.rbr_reparam.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 436608,
+  "numel": 20736
+ },
+ {
+  "key": "forward_net.5.rbr_reparam.bias",
+  "shape": [
+   48
+  ],
+  "offset": 519552,
+  "numel": 48
+ },
+ {
+  "key": "fusion.weight",
+  "shape": [
+   48,
+   48,
+   1,
+   1
+  ],
+  "offset": 519744,
+  "numel": 2304
+ },
+ {
+  "key": "fusion.bias",
+  "shape": [
+   48
+  ],
+  "offset": 528960,
+  "numel": 48
+ },
+ {
+  "key": "upsampler.0.weight",
+  "shape": [
+   48,
+   48,
+   3,
+   3
+  ],
+  "offset": 529152,
+  "numel": 20736
+ },
+ {
+  "key": "upsampler.0.bias",
+  "shape": [
+   48
+  ],
+  "offset": 612096,
+  "numel": 48
+ }
+]
