@@ -1,0 +1,163 @@
+{
+  "res": "480",
+  "timeoutSeconds": 35,
+  "startedAt": "2026-12-23T21:15:02.556Z",
+  "checks": [
+    {
+      "name": "build_binary_present",
+      "pass": true,
+      "detail": "/home/adib/Projects/Enhance Video/build/lucid-engine"
+    },
+    {
+      "name": "fixture_directory_present",
+      "pass": true,
+      "detail": "/home/adib/Projects/Enhance Video/tests/extension-fixture"
+    },
+    {
+      "name": "extension_directory_present",
+      "pass": true,
+      "detail": "/home/adib/Projects/Enhance Video/upstream/BrowserExtension"
+    },
+    {
+      "name": "port_8799_free",
+      "pass": true,
+      "detail": "port=8799"
+    },
+    {
+      "name": "port_9222_free",
+      "pass": true,
+      "detail": "port=9222"
+    },
+    {
+      "name": "port_47811_free",
+      "pass": true,
+      "detail": "port=47811"
+    },
+    {
+      "name": "port_47812_free",
+      "pass": true,
+      "detail": "port=47812"
+    },
+    {
+      "name": "fixture_server_started",
+      "pass": true,
+      "detail": "port=8799"
+    },
+    {
+      "name": "fixture_http_ready",
+      "pass": true,
+      "detail": "status=200 bytes=892"
+    },
+    {
+      "name": "engine_token_ready",
+      "pass": true,
+      "detail": "len=64"
+    },
+    {
+      "name": "engine_ready_log",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "chrome_cdp_ready",
+      "pass": true,
+      "detail": "Chrome/159.0.8154.112"
+    },
+    {
+      "name": "extension_loaded",
+      "pass": true,
+      "detail": "id=naoomecfeklkgnakkadbddgalpoaafib"
+    },
+    {
+      "name": "page_navigation_accepted",
+      "pass": true,
+      "detail": "url=http://127.0.0.1:8799/?v=480"
+    },
+    {
+      "name": "fixture_page_loaded",
+      "pass": true,
+      "detail": "video=480x270 paused=false"
+    },
+    {
+      "name": "extension_content_script_injected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "extension_frames_sent",
+      "pass": true,
+      "detail": "port sent=16 fps=16 rx=0/- drawn=0 cb=15 inflight=1 copy=3.8ms buf=0kB err=0 NV12 480x270"
+    },
+    {
+      "name": "extension_surface_present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "surface_canvas_sized",
+      "pass": true,
+      "detail": "960x540"
+    },
+    {
+      "name": "surface_canvas_painted",
+      "pass": true,
+      "detail": "960x540 hash=475326"
+    },
+    {
+      "name": "engine_status_enhancing",
+      "pass": true,
+      "detail": "status=Enhancing Chrome video 480×270 → 2×"
+    },
+    {
+      "name": "engine_presentation_observed",
+      "pass": true,
+      "detail": "presentedFPS=32.73708535747104 p50=33.900146484375"
+    },
+    {
+      "name": "screenshot_captured",
+      "pass": true,
+      "detail": "bytes=591092"
+    }
+  ],
+  "engineLog": "/tmp/opencode/phase55-e2e-engine.log",
+  "chromeLog": "/tmp/opencode/phase55-e2e-chrome.log",
+  "tokenLength": 64,
+  "browser": "Chrome/159.0.8154.112",
+  "extensionId": "naoomecfeklkgnakkadbddgalpoaafib",
+  "initialProbe": {
+    "stats": "port sent=1 fps=1 rx=0/- drawn=0 cb=0 inflight=1 copy=10.3ms buf=0kB err=0 NV12 480x270",
+    "surface": true,
+    "videoPaused": false,
+    "videoTime": 0.1879,
+    "videoW": 480,
+    "videoH": 270
+  },
+  "finalProbe": {
+    "stats": "port sent=16 fps=16 rx=0/- drawn=0 cb=15 inflight=1 copy=3.8ms buf=0kB err=0 NV12 480x270",
+    "surface": true,
+    "videoPaused": false,
+    "videoTime": 0.6961,
+    "videoW": 480
+  },
+  "probeHistory": [],
+  "surfaceTargetUrl": "chrome-extension://naoomecfeklkgnakkadbddgalpoaafib/surface.html#9d5dfce2-36e3-4fb8-ac12-71898afabfd3",
+  "surface": {
+    "w": 960,
+    "h": 540,
+    "ready": true,
+    "lastHash": 475326
+  },
+  "engineStatus": {
+    "activeSession": "9d5dfce2-36e3-4fb8-ac12-71898afabfd3",
+    "enhancing": true,
+    "presentedFPS": 32.73708535747104,
+    "processingMilliseconds": 17.515695066335272,
+    "status": "Enhancing Chrome video 480×270 → 2×",
+    "stats": "33 fps presented · 41 ms p95"
+  },
+  "screenshot": "results/phase2_extension.png",
+  "screenshotBytes": 591092,
+  "ok": true,
+  "finishedAt": "2026-12-23T21:15:07.491Z",
+  "engineLogTail": "luma\n[lucid-engine] OpenCL kernel ready: measure_frame\n[lucid-engine] OpenCL kernel ready: deblock_luma\n[lucid-engine] OpenCL kernel ready: loop_filter_luma\n[lucid-engine] OpenCL kernel ready: cdef_direction\n[lucid-engine] OpenCL kernel ready: cdef_filter\n[lucid-engine] OpenCL kernel ready: grade_chroma\n[lucid-engine] OpenCL kernel ready: oklab_chroma\n[lucid-engine] OpenCL kernel ready: apply_luma_gain\n[lucid-engine] OpenCL kernel ready: nv12_to_rgb\n[lucid-engine] OpenCL kernel ready: pre_unshuffle\n[lucid-engine] OpenCL kernel ready: resize_rgb\n[lucid-engine] OpenCL kernel ready: rgb_to_nv12\n[lucid-engine] Browser bridge listening on ws://127.0.0.1:47811\n[lucid-engine] Bridge token issuer on http://127.0.0.1:47812/token\n[lucid-engine] lucid-engine ready (bridge=47811, token=47812)\n[lucid-engine] Bridge: browser authenticated\n[lucid-engine] session 9d5dfce2: chrome video 480x270 (page-decoded)\n[lucid-engine] pipeline stages: 480x270 -> rung 480x270 -> 960x540\n[lucid-engine] Bridge: browser authenticated\n[lucid-engine] compiled lucidnano_480x270 (fp16) on GPU [remote] [pre-unshuffle]\n[lucid-engine] bridge offered=0fps delivered=0 dropped=0 unmatched=0\n[lucid-engine] pipeline produced first frame\n[lucid-engine] bridge offered=26fps delivered=26 dropped=0 unmatched=0\n[lucid-engine] Bridge: browser authenticated\n[lucid-engine] bridge offered=12fps delivered=12 dropped=0 unmatched=0\n[lucid-engine] bridge offered=29fps delivered=29 dropped=0 unmatched=0\n[lucid-engine] shutting down\n"
+}

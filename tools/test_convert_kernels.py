@@ -91,7 +91,7 @@ def time_wall(fn, reps=20):
 
 def main():
     ctx = CLCtx()
-    ctx.build(["nv12_to_rgb.cl", "resize_rgb.cl", "rgb_to_nv12.cl"])
+    ctx.build(["nv12_to_rgb.cl", "pre_unshuffle.cl", "resize_rgb.cl", "rgb_to_nv12.cl"])
     print(f"device={ctx.device_name} kernels={sorted(ctx.kernels)}")
     results = {}
     rng = np.random.default_rng(3)
@@ -111,6 +111,31 @@ def main():
             "mae_255": float(d.mean()), "max_255": float(d.max()),
             "psnr_db": float(10 * math.log10(255 ** 2 / float((d ** 2).mean())))}
         print(f"nv12_to_rgb {w}x{h}: MAE={d.mean():.5f} max={d.max():.4f}")
+
+    # pre_unshuffle: exact layout-only companion of nv12_to_rgb for the
+    # two-input pre-unshuffle model variant (even production dimensions).
+    for (w, h) in ((128, 96),):
+        y = rng.integers(16, 236, (h, w), dtype=np.uint8)
+        uv = rng.integers(16, 240, ((h + 1) // 2, (w + 1) // 2, 2), dtype=np.uint8)
+        yb = ctx.buffer(y.tobytes()); uvb = ctx.buffer(uv.tobytes())
+        rgb_ob = ctx.buffer(b"\x00" * (3 * w * h * 4))
+        pre_ob = ctx.buffer(b"\x00" * (12 * (w // 2) * (h // 2) * 4))
+        uv_row = 2 * ((w + 1) // 2)
+        ctx.run("pre_unshuffle", [bp(yb), bp(uvb), bp(rgb_ob), bp(pre_ob), w, h, w, uv_row], [w, h])
+        got_rgb = np.frombuffer(ctx.read(rgb_ob, 3 * w * h * 4), dtype=np.float32).reshape(3, h, w)
+        got_pre = np.frombuffer(ctx.read(pre_ob, 12 * (w // 2) * (h // 2) * 4), dtype=np.float32).reshape(12, h // 2, w // 2)
+        ref_rgb = ref_nv12_to_rgb(y, uv)
+        ref_pre = np.empty((12, h // 2, w // 2), dtype=np.float32)
+        for c in range(3):
+            for dy in range(2):
+                for dx in range(2):
+                    ref_pre[c * 4 + dy * 2 + dx] = ref_rgb[c, dy::2, dx::2]
+        dr = np.abs(got_rgb.astype(np.float64) - ref_rgb) * 255
+        dp = np.abs(got_pre.astype(np.float64) - ref_pre) * 255
+        results[f"pre_unshuffle_{w}x{h}"] = {
+            "rgb_mae_255": float(dr.mean()), "rgb_max_255": float(dr.max()),
+            "pre_mae_255": float(dp.mean()), "pre_max_255": float(dp.max())}
+        print(f"pre_unshuffle {w}x{h}: RGB MAE={dr.mean():.5f} max={dr.max():.4f} | PRE MAE={dp.mean():.5f} max={dp.max():.4f}")
 
     # resize
     src = rng.random((3, 240, 426), dtype=np.float32)
@@ -145,6 +170,9 @@ def main():
     rgb_big = ctx.buffer(b"\x00" * (3 * W * H * 4))
     results["bench_nv12_to_rgb_640x360_ms"] = time_wall(lambda: ctx.run(
         "nv12_to_rgb", [bp(yb), bp(uvb), bp(rgb_big), W, H, W, W], [W, H]))
+    pre_big = ctx.buffer(b"\x00" * (12 * (W // 2) * (H // 2) * 4))
+    results["bench_pre_unshuffle_640x360_ms"] = time_wall(lambda: ctx.run(
+        "pre_unshuffle", [bp(yb), bp(uvb), bp(rgb_big), bp(pre_big), W, H, W, W], [W, H]))
     rgb_src = ctx.buffer(rng.random(3 * 240 * 426, dtype=np.float32).tobytes())
     results["bench_resize_426x240_to_640x360_ms"] = time_wall(lambda: ctx.run(
         "resize_rgb", [bp(rgb_src), bp(rgb_big), 426, 240, 640, 360, 3], [640, 360, 3]))

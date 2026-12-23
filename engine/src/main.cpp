@@ -241,7 +241,8 @@ int main(int argc, char **argv) {
                     std::string kerr;
                     return ccl.loadKernel(name, src, kerr);
                 };
-                useGpu = loadConv("nv12_to_rgb") && loadConv("resize_rgb") && loadConv("rgb_to_nv12");
+                useGpu = loadConv("nv12_to_rgb") && loadConv("pre_unshuffle") &&
+                         loadConv("resize_rgb") && loadConv("rgb_to_nv12");
                 if (!useGpu) logWarn("calibration: conversion kernels unavailable; measuring CPU path");
             }
             auto timeWhole = [&mover, &ccl, useGpu](int w, int h) -> double {
@@ -251,6 +252,7 @@ int main(int argc, char **argv) {
                     ClBuffer yB = ccl.makeBuffer(yBytes);
                     ClBuffer uvB = ccl.makeBuffer(uvBytes);
                     ClBuffer rgbB = ccl.makeBuffer(static_cast<size_t>(3) * w * h * sizeof(float));
+                    ClBuffer preB = ccl.makeBuffer(static_cast<size_t>(12) * (w / 2) * (h / 2) * sizeof(float));
                     ClBuffer outB = ccl.makeBuffer(static_cast<size_t>(3) * (2 * w) * (2 * h) * sizeof(float));
                     ClBuffer recY = ccl.makeBuffer(static_cast<size_t>(2 * w) * (2 * h));
                     ClBuffer recUV = ccl.makeBuffer(static_cast<size_t>(2 * w) * h);
@@ -258,23 +260,36 @@ int main(int argc, char **argv) {
                     ccl.writeBuffer(yB, fillY.data(), fillY.size());
                     ccl.writeBuffer(uvB, fillUV.data(), fillUV.size());
                     auto runOnce = [&]() {
-                        if (!ccl.run("nv12_to_rgb",
-                                     {ClEngine::Arg::buffer(yB), ClEngine::Arg::buffer(uvB), ClEngine::Arg::buffer(rgbB),
-                                      ClEngine::Arg::integer(w), ClEngine::Arg::integer(h), ClEngine::Arg::integer(w),
-                                      ClEngine::Arg::integer(2 * ((w + 1) / 2))},
-                                     {static_cast<size_t>(w), static_cast<size_t>(h)}))
-                            throw std::runtime_error("calibration nv12_to_rgb failed");
                         std::string err;
+                        int preW = 0, preH = 0;
                         bool inferred = false;
-                        if (mover.remoteAvailable() && mover.inferRemote(w, h, rgbB.mem, outB.mem, err)) {
-                            inferred = true;
-                        } else {
-                            std::vector<float> rgb(static_cast<size_t>(3) * w * h);
-                            ccl.readBuffer(rgbB, rgb.data(), rgb.size() * sizeof(float));
-                            std::vector<float> out(static_cast<size_t>(3) * (2 * w) * (2 * h));
-                            if (!mover.infer(w, h, rgb.data(), out.data(), err)) throw std::runtime_error(err);
-                            ccl.writeBuffer(outB, out.data(), out.size() * sizeof(float));
-                            inferred = true;
+                        if (mover.remoteAvailable() && mover.preUnshuffleAvailable(w, h, preW, preH)) {
+                            if (!ccl.run("pre_unshuffle",
+                                         {ClEngine::Arg::buffer(yB), ClEngine::Arg::buffer(uvB),
+                                          ClEngine::Arg::buffer(rgbB), ClEngine::Arg::buffer(preB),
+                                          ClEngine::Arg::integer(w), ClEngine::Arg::integer(h),
+                                          ClEngine::Arg::integer(w), ClEngine::Arg::integer(2 * ((w + 1) / 2))},
+                                         {static_cast<size_t>(w), static_cast<size_t>(h)}))
+                                throw std::runtime_error("calibration pre_unshuffle failed");
+                            if (mover.inferRemotePre(w, h, rgbB.mem, preB.mem, outB.mem, err)) inferred = true;
+                        }
+                        if (!inferred) {
+                            if (!ccl.run("nv12_to_rgb",
+                                         {ClEngine::Arg::buffer(yB), ClEngine::Arg::buffer(uvB), ClEngine::Arg::buffer(rgbB),
+                                          ClEngine::Arg::integer(w), ClEngine::Arg::integer(h), ClEngine::Arg::integer(w),
+                                          ClEngine::Arg::integer(2 * ((w + 1) / 2))},
+                                         {static_cast<size_t>(w), static_cast<size_t>(h)}))
+                                throw std::runtime_error("calibration nv12_to_rgb failed");
+                            if (mover.remoteAvailable() && mover.inferRemote(w, h, rgbB.mem, outB.mem, err)) {
+                                inferred = true;
+                            } else {
+                                std::vector<float> rgb(static_cast<size_t>(3) * w * h);
+                                ccl.readBuffer(rgbB, rgb.data(), rgb.size() * sizeof(float));
+                                std::vector<float> out(static_cast<size_t>(3) * (2 * w) * (2 * h));
+                                if (!mover.infer(w, h, rgb.data(), out.data(), err)) throw std::runtime_error(err);
+                                ccl.writeBuffer(outB, out.data(), out.size() * sizeof(float));
+                                inferred = true;
+                            }
                         }
                         if (!inferred) throw std::runtime_error("calibration infer failed");
                         if (!ccl.run("rgb_to_nv12",

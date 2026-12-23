@@ -22,6 +22,7 @@ public:
         ov::InferRequest request;
         std::string deviceUsed;
         bool remote = false;
+        bool preUnshuffle = false;
         int inputW = 0, inputH = 0;
     };
 
@@ -49,10 +50,18 @@ public:
     // producing the input is complete (our pipeline clFinish()es its
     // queue after each kernel); infer() itself is synchronous.
     bool inferRemote(int rungW, int rungH, cl_mem rgbInputBuf, cl_mem rgbOutputBuf, std::string &error);
+    // Two-input pre-unshuffled model path: same network/output as inferRemote,
+    // but the first convolution reads PixelUnshuffle(2) of the RGB input
+    // (produced on the same OpenCL queue by pre_unshuffle.cl). The original
+    // RGB input still feeds the in-graph bilinear baseline branch.
+    bool preUnshuffleAvailable(int rungW, int rungH, int &inW, int &inH);
+    bool inferRemotePre(int rungW, int rungH, cl_mem rgbInputBuf, cl_mem preInputBuf,
+                        cl_mem rgbOutputBuf, std::string &error);
     bool isRemoteCompiled(int rungW, int rungH);
 
 private:
-    std::shared_ptr<Compiled> compiledFor(int w, int h, std::string &error, bool hostOnly = false);
+    std::shared_ptr<Compiled> compiledFor(int w, int h, std::string &error, bool hostOnly = false,
+                                          bool wantPre = false);
     std::string modelsDir_;
     std::string devicePref_ = "auto";
     std::string precision_ = "fp16";

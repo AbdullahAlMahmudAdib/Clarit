@@ -164,6 +164,11 @@ def find_overlay():
     return None
 
 
+def overlay_is_visible():
+    w = find_overlay()
+    return bool(w and overlay_state(w["id"])["viewable"])
+
+
 def overlay_state(wid):
     out = subprocess.run(["xwininfo", "-id", wid], capture_output=True, text=True).stdout
     return {
@@ -450,6 +455,16 @@ def main():
             statsB = probe.image_stats(ovB["id"], ovB["w"], ovB["h"])
             RESULTS["pixels"] = statsB
             check("decoded_overlay_pixels", bool(statsB and statsB["std"] > 2.0 and statsB["colors"] > 4), statsB)
+
+        # Decoded-source overlay stale watchdog (no capture thread is running
+        # in this session): a stalled enhanced stream must hide the overlay
+        # after 400 ms, and a new frame must bring it back.
+        check("stale_decoded_overlay_initially_visible", overlay_is_visible())
+        stale_hidden = wait_until(lambda: not overlay_is_visible(), 3)
+        check("stale_overlay_hides_decoded_source", stale_hidden)
+        ws.send_binary(luce_packet(sessionB, 30, 30 * 33_333, now_ms + 500))
+        restored = wait_until(overlay_is_visible, 3)
+        check("decoded_overlay_restores_after_stale", restored)
 
         # Page starts drawing: overlay hides and enhanced frames go back to the page (LUCE).
         hb.set(make_report(sessionB, geo, frames=True, draws=True))

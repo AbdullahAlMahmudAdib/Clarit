@@ -265,7 +265,15 @@ void resampleBgra(const uint8_t *src, int sw, int sh, int sstride,
 
 struct ScreenCapture::Impl {
 #ifdef LUCID_HAVE_X11
-    Impl() { capShm.shmid = -1; ovShm.shmid = -1; }
+    Impl() {
+        capShm.shmid = -1;
+        ovShm.shmid = -1;
+        monitorThread = std::thread([this] { monitorLoop(); });
+    }
+    ~Impl() {
+        monitorStop.store(true);
+        if (monitorThread.joinable()) monitorThread.join();
+    }
     Display *dpy = nullptr;
     int screen = 0;
     Window window = 0;
@@ -280,6 +288,8 @@ struct ScreenCapture::Impl {
     bool ovShmAttached = false;
     int ovW = 0, ovH = 0;
     bool overlayMapped = false;
+    std::thread monitorThread;
+    std::atomic<bool> monitorStop{false};
 #endif
     std::mutex mu;
     std::thread thread;
@@ -298,6 +308,7 @@ struct ScreenCapture::Impl {
     bool haveFrame = false;
 
     void captureLoop();
+    void monitorLoop();
     bool captureOne();
     void overlayShow(const uint8_t *bgra, int w, int h);
     void overlayHideLocked();
@@ -447,18 +458,27 @@ bool ScreenCapture::Impl::captureOne() {
     return true;
 }
 
+void ScreenCapture::Impl::monitorLoop() {
+    while (!monitorStop.load()) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        if (monitorStop.load()) break;
+        std::lock_guard<std::mutex> lk(mu);
+        // Stale-overlay watchdog for both capture-source and decoded-source
+        // overlay sessions: presentEnhanced() keeps lastPresented fresh; if
+        // the stream stalls for 400 ms, hide the last frame.
+        if (overlayShowing.load() && !hidden.load() &&
+            std::chrono::steady_clock::now() - lastPresented > std::chrono::milliseconds(400)) {
+            overlayHideLocked();
+            overlayShowing.store(false);
+        }
+    }
+}
+
 void ScreenCapture::Impl::captureLoop() {
     while (running.load()) {
         {
             std::lock_guard<std::mutex> lk(mu);
             captureOne();
-            // Hide the overlay when the enhanced stream stalls (400 ms stale,
-            // upstream ShadowLayerController behaviour).
-            if (overlayShowing.load() && !hidden.load() &&
-                std::chrono::steady_clock::now() - lastPresented > std::chrono::milliseconds(400)) {
-                overlayHideLocked();
-                overlayShowing.store(false);
-            }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(33));  // ~30 fps
     }

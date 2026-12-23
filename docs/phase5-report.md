@@ -1,33 +1,36 @@
-# Phase 5 report — parity audit and Linux screen-capture fallback
+# Phase 5 / 5.5 report — parity audit, Linux screen-capture fallback, E2E and 640×360 optimisation
 
-Date: 2026-12-23. Upstream reference is
+Date: 2026-12-23 / 2026-12-24. Upstream reference is
 `braedonsaunders/lucid@3938a83cc79704b21451b451894c9883122ae27c`.
 Phases 0–4 were approved and remain the baseline. This report closes Phase 5
-only; Phase 6 (GTK4 UI) has not started. The extension is unmodified, there
-were no system installs or sudo, and no commits/staging were performed.
+and Phase 5.5 only; Phase 6 (GTK4 UI) has not started. The extension is
+unmodified, there were no system installs or sudo, and only the approved
+Phase 5 baseline commit (`ecd4834`) exists in the workspace repo.
 
 ## Outcome
 
 Implemented and exercised the closest reliable fallback available here:
 X11/XWayland window matching, XShm video-box capture, the existing OpenVINO +
 OpenCL enhancement pipeline, and a click-through always-on-top X11 overlay.
-The upstream 6-second zero-decoded-frame condition is retained. For
-`frames=true, draws=true`, the session does not require a window match and
-ends with the existing decoded-frames status if no frames arrive. For
-`draws=false`, upstream selects a matched window at session start; this port
-starts XShm capture immediately (the Linux equivalent source), rather than
-waiting 6 seconds to start a capture stream that is already the selected
-source. The
-unmodified extension's `draws` signal controls overlay visibility, and its
-existing `comparing` control hides the overlay. `LUCID_SCREEN_CAPTURE=0`
-opts out.
+The exact upstream 6-second zero-decoded-frame trigger is retained:
+- For `frames=true, draws=true`, the session does not require a window match
+  and ends with `"Browser cannot provide decoded frames"` if zero decoded
+  frames arrive within 6 seconds.
+- For `draws=false`, `Coordinator::startSession` matches the browser window at
+  session start, prefers page-decoded frames for 6 seconds (presenting them
+  in the overlay immediately if they arrive), and switches to XShm screen
+  capture only after 6 seconds with zero decoded frames (`checkDecodeFallback`).
+The unmodified extension's `draws` signal toggles presentation between page
+LUCE and the overlay, and its existing `comparing` control hides the overlay.
+`LUCID_SCREEN_CAPTURE=0` opts out.
 
 This does **not** give overlay parity for Wayland-native windows. GNOME on this
 host is Wayland; ordinary Chrome is Wayland-native and invisible to X11. The
 screen-capture portal requires interactive selection and does not provide a
 client positioning/stacking API for this overlay. We did not bypass permission
 or install PipeWire development packages. The X11 backend works for X11 and
-XWayland clients only.
+XWayland clients only, and cutouts, rounded corners, and overlay pacing
+remain open gaps.
 
 ## Implementation
 
@@ -56,41 +59,40 @@ XWayland clients only.
 
 ## G1–G16 status
 
-| Gap | Phase 5 classification/status | Evidence / remaining work |
+| Gap | Phase 5.5 classification/status | Evidence / remaining work |
 |---|---|---|
-| G1 Screen-capture / overlay | Implemented + verified for X11/XWayland; native Wayland platform limitation | `results/phase5_capture.json`, 34/34 checks; details above |
-| G2 VideoToolbox colour/resize | Requires macOS reference; still unverified | `docs/colour-and-resize.md`; do not claim equivalence |
-| G3 USM shared allocations | Unavailable on this loader/driver | Phase 3 probe; host-copy fallback retained |
-| G4 Per-frame host readback | Linux equivalent remains; no end-to-end zero-copy | WebSocket and X11 presentation require host-visible output |
-| G5 640×360+ calibrated admission | Existing policy outcome retained | No admission threshold changes; 36.5 ms vs 33.3 ms budget |
-| G6 1280×720 page presentation | Existing extension 150 ms guard remains | Processed output is not guaranteed to paint |
+| G1 Screen-capture / overlay | **PARTIAL** — X11/XWayland synthetic path verified; native Wayland, cutouts, pacing, real-browser X11 capture E2E open | `results/phase5_capture.json`, 37/37 checks; decoded-source stale hide fixed and tested |
+| G2 VideoToolbox colour/resize | **PARTIAL / Unverified vs VideoToolbox** (no macOS) | `docs/colour-and-resize.md`; non-709 primaries / linear transfer normalization not implemented |
+| G3 USM shared allocations | **UNAVAILABLE** on this loader/driver | Phase 3 probe; RemoteContext sharing works; host-copy fallback retained |
+| G4 Per-frame host readback | **PARTIAL** — Linux equivalent remains | WebSocket and X11 presentation require host-visible output |
+| G5 33.3 ms calibrated admission | **VERIFIED** — 640×360 now admitted (22.74 ms); 864×480+ declined | No policy weakening; pre-unshuffle optimisation (`1.0.2+p5.5`) fits 640×360 under budget |
+| G6 1280×720 page presentation | Existing extension 150 ms guard remains | 1280×720 whole-call 93.77 ms (still declined by 33.3 ms budget) |
 | G7 WebGPU architecture | Naive spike remains non-competitive | f16 spike ~10× slower; no switch |
-| G8 FP32 history | Recorded deviation retained | Metal history is r16Float |
-| G9 `flipCycle` | Not implemented, default off | Existing warning remains |
-| G10 comparison shooter | Deferred diagnostics tooling | Existing `LUCID_SHOOT` / debug gate remains |
-| G11 UI | Phase 6, not started | Engine remains headless |
-| G12 OpenVINO venv dependency | Packaging Phase 8 | No packaging changes |
-| G13 `sourceRect` reset | Existing port note | Browser-frame path still has zero source rect |
-| G14 `stageSiting` | Existing unused learned-path setting | Upstream learned path likewise does not apply it |
-| G15 default-off stages | Upstream parity retained | Phase 4 conditional-path tests still pass |
-| G16 no Torch reference for Phase 4 kernels | Transcribed Metal reference retained | Exact/≤1 LSB results unchanged |
+| G8 FP32 history | **PARTIAL** — recorded deviation retained | Metal history is r16Float |
+| G9 `flipCycle` | **DEFERRED** — not implemented, default off | Existing warning remains |
+| G10 comparison shooter | **DEFERRED** diagnostics tooling | Existing `LUCID_SHOOT` / debug gate remains |
+| G11 UI | **DEFERRED** — Phase 6 not started | Engine remains headless; GTK4/libadwaita dev packages not installed |
+| G12 OpenVINO venv dependency | **DEFERRED** — packaging Phase 8 | No packaging changes |
+| G13 `sourceRect` reset | **PARTIAL** — browser path matches upstream; capture-follow rect reset not modeled | Browser frames pass `.zero` |
+| G14 `stageSiting` | **PARTIAL** — `stageSiting=0` centre chroma resampling not implemented | Upstream `prepareSource` shifts chroma when `stageSiting=0`; default `1` unaffected |
+| G15 default-off stages | **VERIFIED** for default paths and stage activation | Phase 4 conditional-path tests pass; `LUCID_TAA_MOTION_POLICY` implemented |
+| G16 no Torch reference for Phase 4 kernels | **PARTIAL** — transcribed Metal reference retained | Exact/≤1 LSB results unchanged |
 
-No gap other than G1 and the explicitly corrected host-inference selection
-was closed or reclassified. Full list is also in `docs/parity-gaps.md`.
+Full list and open gaps are tracked in `docs/parity-gaps.md`.
 
 ## Original-vs-Linux feature parity matrix
 
-| Feature | Upstream behaviour | Linux Phase 5 result |
+| Feature | Upstream behaviour | Linux Phase 5.5 result |
 |---|---|---|
-| Browser extension and bridge | Extension reports video/frames/draws; LUCF in, LUCE out | Unmodified extension + same protocol; regression tests pass |
+| Browser extension and bridge | Extension reports video/frames/draws; LUCF in, LUCE out | Unmodified extension + same protocol; E2E 480×270 and 640×360 real-browser runs pass |
 | Page-decoded, page-drawn | Prefer decoded frames, return LUCE to page | Same for `frames=true, draws=true`; no window match needed |
-| Page-decoded, not page-drawn | Overlay presents enhanced decoded frames | Same on X11 when the browser window is matched; overlay hidden on `draws=true` |
-| No decoded frames after 6 s | Start capture on matched-window sessions | For `draws=false`, XShm starts immediately after matching; for page-decoded sessions, zero frames after 6 s ends with existing status because no window was selected |
+| Page-decoded, not page-drawn | Overlay presents enhanced decoded frames | Same on X11 when browser window is matched; 400 ms stale-overlay hide now runs for decoded-source overlay via `monitorLoop`; hidden on `draws=true` |
+| No decoded frames after 6 s | Wait 6 s then start capture on matched window | Matches upstream: matched `draws=false` sessions wait 6 s with zero decoded frames before starting XShm; unmatched page-decoded sessions end after 6 s |
 | Capture pixels | ScreenCaptureKit window crop, NV12 | XShm client-window crop, BGRA conversion to NV12; ~30 Hz polling, no cursor/audio |
-| Overlay | Borderless, follows window, controls/corner masking, paced presentation | Override-redirect, click-through, follows reported box, comparison hide, 400 ms stale hide; no native Wayland, cutout or rounded-corner masking |
+| Overlay | Borderless, follows window, controls/corner masking, paced presentation | Override-redirect, click-through, follows reported box, comparison hide, 400 ms stale hide; no native Wayland, cutout, rounded-corner masking, or presentation pacing |
 | Permission | macOS Screen Recording permission | X11 access follows display permissions; no bypass. Wayland portal interactive path not implemented |
 | Geometry | AppKit/CGWindow bounds and backing scale | X11 client/frame translation plus browser viewport geometry and dpr; tested at dpr=1; non-1 zoom/mixed-DPI geometry not proven |
-| Colour/resize | VideoToolbox implementation | Documented deterministic BT.709 + bilinear equivalent; VideoToolbox parity unverified |
+| Colour/resize | VideoToolbox implementation | Documented deterministic BT.709 + bilinear equivalent; non-709 gamut, linear transfer, and `stageSiting=0` missing; VideoToolbox parity unverified |
 | Tuning/status | Native UI and extension control/status | Engine control/status retained; no Phase 6 UI |
 
 ## Screen-capture investigation and evidence
@@ -112,42 +114,86 @@ surfaces. It does not preserve page control cutouts or corner radius. These
 are explicit platform/implementation differences, not hidden claims of
 ScreenCaptureKit equivalence.
 
-## Regression and performance results
+## Phase 5.5 additions and corrections
 
-Commands run:
+1. **Real-browser E2E repaired (`tests/extension_test.mjs`):** starts its own
+   fixture HTTP server, `lucid-engine`, and headed Chrome; loads the
+   unmodified extension via CDP `Extensions.loadUnpacked`; asserts each
+   readiness step, surface canvas sizing/painting, and bridge presentation
+   acks; cleans up owned processes; and updates `results/phase2_extension.png`
+   only after every check passes (`results/phase55_e2e.json`).
+2. **640×360 optimisation (fitting 33.3 ms without changing policy, model
+   output, or filters):**
+   - **Hardware findings:** Intel i5-1235U / UHD Graphics (80 EUs, 12.3.0),
+     AC online, `powerprofilesctl` = `balanced`, CPU governor `powersave`,
+     GPU clock ramps to `1200 MHz` under load (`gt_act_freq_mhz`),
+     **single-channel memory** confirmed via `/sys/devices/system/edac/mc/`:
+     `mc0/dimm0 = 8192 MiB Unbuffered-DDR4`, `mc1/size_mb = 0`.
+   - **Per-layer profiling (`PERF_COUNT` on `lucidnano_640x360_fp16.xml`):**
+     `/inner/feat_extract/rbr_reparam/Conv/WithoutBiases` took
+     **18.3–22.2 ms** out of **36.2–37.6 ms** total inference (~50–58 %)
+     because OpenVINO's in-graph `PixelUnshuffle(2)` (`Reshape`→`Transpose`→
+     `Reshape`) fed the 12-channel first convolution in an unfavourable layout.
+   - **OpenVINO properties tested:** `queue_throttle`, `queue_priority`,
+     `host_task_priority`, `model_priority`, `execution_mode`,
+     `enable_kernels_reuse`, `disable_winograd_convolution`, `cpu_pinning`,
+     and `inference_precision=f16` stayed 35.7–39.8 ms; `execution_accuracy`
+     and `inference_precision=f32` slowed inference to 44.8–48.3 ms.
+   - **Fix (`pre_unshuffle.cl` + `tools/build_preunshuffle_ir.py` +
+     `OvEngine::inferRemotePre`):** `pre_unshuffle.cl` computes the exact
+     `nv12_to_rgb` values in `[1,3,H,W]` (feeding the in-graph bilinear
+     baseline) and `[1,12,H/2,W/2]` (`PixelUnshuffle(2)` feeding `feat_extract`)
+     in one pass on the shared OpenCL queue. Weights, ops, and outputs are
+     unchanged: `mae=0.000000000, max=0.000000000` across all 7 shapes vs the
+     standard FP16 IRs on GPU. Calibration signature bumped to `1.0.2+p5.5`.
+   - **Before → after (`640×360`):**
+     - Calibrated whole-call cost: **36.50 ms → 22.74 ms** (now ≤ 33.33 ms
+       budget; 480×270: 20.99 → 15.45 ms; 864×480: 70.24 → 41.79 ms;
+       1280×720: 154.23 → 93.77 ms).
+     - Real-browser 640×360 (calibrated mode, `results/phase3_browser_phase55cal_640.json`):
+       **30.52 FPS presented**, **27.27 ms** processing, **52.6 / 71.1 ms**
+       presentation P50/P95, **21.38 ms** infer EMA, **0 drops/s** (vs Phase 4
+       ephemeral 20.89 FPS / 45.41 ms processing / 80.5 ms P50, and previously
+       declined under calibrated admission).
+     - Real-browser 480×270 (`results/phase3_browser_phase55_480.json`):
+       **31.70 FPS presented**, **13.67 ms** processing, **34.2 / 35.2 ms**
+       presentation P50/P95, **10.87 ms** infer EMA, **0 drops/s**.
+3. **Decoded-source stale-overlay fix (`engine/src/capture.cpp`):** moved the
+   400 ms `lastPresented` watchdog into `ScreenCapture::Impl::monitorLoop` so
+   overlay sessions receiving page-decoded frames (without a running capture
+   thread) also hide after 400 ms of stream stall and restore on the next frame
+   (3 new checks in `tests/phase5_capture.py`).
+4. **`LUCID_TAA_MOTION_POLICY`:** wired in `engine/src/pipeline.cpp` (`0..2`,
+   default `2`).
 
-- `cmake --build build` — passed after the Phase 5 changes.
-- `python3 tests/phase5_capture.py` — **PASS, 34/34**. Reported X11 capture
-  output at about 19.9 FPS in the latest run, ~59.2 ms processing, output
-  1280×720. This is a test-window run and is not a browser benchmark.
-- `python3 tests/phase2_integration.py` — **PASS, 11/11** after the host
-  inference fix.
-- `LUCID_DEVICE=cpu python3 tests/phase2_integration.py` — **PASS, 11/11**;
-  synthetic test latency about 370 ms on the 640×360 case.
-- `LUCID_GPU_CONVERT=0 python3 tests/phase2_integration.py` — **PASS, 11/11**
-  after the fix; synthetic response about 243 ms. Before the fix it failed
-  with `internal: host infer on remote-compiled model`.
+## Regression and performance results (Phase 5.5 final build)
+
+Commands run after final code/IR edits:
+
+- `cmake --build build` — passed.
+- `node tests/extension_test.mjs 480 35` — **PASS, 23/23**; surface
+  `960×540` painted, `presentedFPS=32.7`, `p50=33.9 ms`, valid screenshot
+  saved to `results/phase2_extension.png` (`results/phase55_e2e.json`).
+- `python3 tests/bench_browser.py --res 640 --mode calibrated --label phase55cal --seconds 12` — **PASS**;
+  640×360 admitted by calibration (`22.74 ms`), **30.52 FPS** presented,
+  `27.27 ms` processing, `0` drops (`results/phase3_browser_phase55cal_640.json`).
+- `python3 tests/bench_browser.py --res 480 --mode ephemeral --label phase55 --seconds 10` — **PASS**;
+  **31.70 FPS** presented, `13.67 ms` processing (`results/phase3_browser_phase55_480.json`).
+- `python3 tests/phase5_capture.py` — **PASS, 37/37** (includes 3 decoded-source
+  stale-overlay checks; `results/phase5_capture.json`; ~23.8 FPS in capture test).
+- `python3 tests/phase2_integration.py` — **PASS, 11/11** (`181.8 ms` first-frame
+  with compile).
+- `LUCID_DEVICE=cpu python3 tests/phase2_integration.py` — **PASS, 11/11**.
+- `LUCID_GPU_CONVERT=0 python3 tests/phase2_integration.py` — **PASS, 11/11**.
 - `LUCID_REMOTE_TENSOR=0 python3 tests/phase2_integration.py` — **PASS, 11/11**.
-- `python3 tests/phase4_pipeline.py` — **PASS**, all ten configurations.
-- `python3 tools/test_kernels.py` — passed; original five-kernel parity
-  unchanged.
-- `python3 tools/test_phase4_kernels.py` — passed; eight-kernel parity
-  unchanged (CDEF filter ≤1 LSB, composed chain max 1 LSB).
-- `python3 tools/test_convert_kernels.py` — passed; NV12/RGB conversion
-  parity unchanged.
-- `node tests/extension_test.mjs "http://127.0.0.1:8799/?v=480" 25` —
-  **not verified**: driver reported `finalProbe=null`, `polls=0`. Although a
-  headed Chrome DevTools endpoint was reachable, fixture HTTP requests to the
-  long-lived test server received empty replies in this environment. The
-  result is not reported as a pass.
-- No new Phase 5 full browser benchmark was completed; historical 480/640
-  Phase 3/4 benchmarks remain the valid GPU/CPU baseline. The fallback uses
-  `XShmGetImage` + CPU BGRA/NV12 and adds display capture overhead, so its
-  ~20 FPS test result must not be compared directly to decoded-frame results.
-
-No new assertion was weakened. The ordinary Phase 2 suite's exact second
-frame assertion is preserved. The X11 harness uses the real test window as a
-moving pattern source; it does not claim an unmodified browser E2E run.
+- `python3 tests/phase4_pipeline.py` — **PASS, 10/10** configs.
+- `python3 tools/test_kernels.py` — passed (5 default kernels unchanged).
+- `python3 tools/test_phase4_kernels.py` — passed (8 Phase 4 kernels + chain).
+- `python3 tools/test_convert_kernels.py` — passed (includes `pre_unshuffle`
+  exact `MAE=0.00000` check).
+- GPU `*_fp16_pre.xml` vs `*_fp16.xml` across all 7 shapes (`256×144`..`1280×720`) —
+  **`mae=0.000000000, max=0.000000000`**.
+- `node --test upstream/Tools/stream-policy.test.js` — **PASS, 8/8** (verified during audit; `upstream/` unchanged).
 
 ## Reuse, changes, and remaining technical debt
 

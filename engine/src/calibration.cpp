@@ -70,7 +70,7 @@ std::string calibrationSignature(const std::string &modelStem,
     // Version component bumps when the measured pipeline changes
     // materially (Phase 3: GPU colour conversions) so stale records
     // remeasure — mirrors upstream including CFBundleVersion.
-    return gpuName + "|" + std::to_string(gpuMemBytes) + "|" + kernelVersion() + "|1.0.2+p3|" + modelStem;
+    return gpuName + "|" + std::to_string(gpuMemBytes) + "|" + kernelVersion() + "|1.0.2+p5.5|" + modelStem;
 }
 
 std::string calibrationPath() { return stateDir() + "/device-calibration.json"; }

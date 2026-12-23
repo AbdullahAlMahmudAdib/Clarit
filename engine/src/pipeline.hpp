@@ -68,6 +68,7 @@ private:
         ClBuffer rawHistFloat, prevRawUchar, field;
         ClBuffer reconY, postY1, postY2, stats;
         ClBuffer rgbSrc, rgbRung, rgbOut, reconUV;
+        ClBuffer rgbPre;         // pre-unshuffle input [1,12,h/2,w/2] float CHW
         // Phase 4: loop filter / CDEF / chroma-grade scratch
         ClBuffer yPassA, yPassB;  // ping-pong for multi-pass luma (loop filter, CDEF)
         ClBuffer directions;      // cdef_direction float2 per 8x8 block

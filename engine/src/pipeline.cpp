@@ -29,6 +29,19 @@ void putBE32(std::vector<uint8_t> &out, uint32_t v) {
 
 int evenDownAtLeast2(int v) { return std::max(2, v & ~1); }
 
+// Upstream DetailEnhancer.motionPolicy: LUCID_TAA_MOTION_POLICY=0..2,
+// default 2 (full search). Read once; only a diagnostic env override.
+int taaMotionPolicy() {
+    static const int policy = [] {
+        int v = 2;
+        if (auto s = envVar("LUCID_TAA_MOTION_POLICY")) {
+            try { v = std::stoi(*s); } catch (...) { v = 2; }
+        }
+        return std::clamp(v, 0, 2);
+    }();
+    return policy;
+}
+
 // Upstream EnhancedFrameSender.sendSize (sendWholeFactor 1.5).
 std::pair<int, int> sendSize(int srcW, int srcH, int boxWidth) {
     const bool sendWhole = srcW <= boxWidth || static_cast<double>(srcW) <= std::max(boxWidth, 1) * 1.5;
@@ -76,7 +89,7 @@ bool FramePipeline::initKernels(const std::string &shaderDir, std::string &error
     }
     // Colour-conversion kernels (Phase 3): optional — failure falls back to
     // the CPU conversion path (host-copy fallback preserved).
-    for (const char *name : {"nv12_to_rgb", "resize_rgb", "rgb_to_nv12"}) {
+    for (const char *name : {"nv12_to_rgb", "pre_unshuffle", "resize_rgb", "rgb_to_nv12"}) {
         std::string kerr;
         if (!loadOne(name, kerr)) {
             logWarn(std::string("conversion kernel unavailable (") + kerr + "); using CPU colour conversion");
@@ -215,6 +228,7 @@ bool FramePipeline::ensureStage(const NV12Frame &frame, std::string &error) {
     ok = alloc(st.stats, 16) && ok;
     ok = alloc(st.rgbSrc, static_cast<size_t>(3) * frame.w * frame.h * sizeof(float)) && ok;
     ok = alloc(st.rgbRung, static_cast<size_t>(3) * st.rungW * st.rungH * sizeof(float)) && ok;
+    ok = alloc(st.rgbPre, static_cast<size_t>(12) * (st.rungW / 2) * (st.rungH / 2) * sizeof(float)) && ok;
     ok = alloc(st.rgbOut, static_cast<size_t>(3) * st.outW * st.outH * sizeof(float)) && ok;
     ok = alloc(st.reconUV, static_cast<size_t>(st.outW) * (st.outH / 2)) && ok;
     if (!ok) { error = "OpenCL buffer allocation failed (rc=" + std::to_string(cl_.lastError()) + ")"; return false; }
@@ -401,7 +415,7 @@ bool FramePipeline::preprocess(const NV12Frame &frame, Stage &st, NV12Frame &cle
                      {ClEngine::Arg::buffer(st.ySrc), ClEngine::Arg::buffer(st.prevRawUchar),
                       ClEngine::Arg::buffer(st.field), ClEngine::Arg::integer(w),
                       ClEngine::Arg::integer(h), ClEngine::Arg::integer(w),
-                      ClEngine::Arg::floating(motionValid), ClEngine::Arg::uint_(2)},
+                      ClEngine::Arg::floating(motionValid), ClEngine::Arg::uint_(static_cast<uint32_t>(taaMotionPolicy()))},
                      {static_cast<size_t>(fw), static_cast<size_t>(fh)})) {
             error = "motion_blocks failed (rc=" + std::to_string(cl_.lastError()) + ")";
             return false;
@@ -523,7 +537,26 @@ void FramePipeline::process(const NV12Frame &frame) {
         const bool useGpuConvert = gpuConvert();
         if (useGpuConvert && cleanYBuf_ && cleanUvBuf_) {
             bool gpuOk = true;
-            if (!cl_.run("nv12_to_rgb",
+            const ClBuffer *rgbInBuf = &st.rgbSrc;
+            // Pre-unshuffle path (remote GPU + fp16 IR): compute RGB and the
+            // PixelUnshuffle(2) tensor together from NV12. If the rung differs
+            // from the source, resize both planes into the rung buffers. Every
+            // value is still produced by the same NV12->RGB formula.
+            int preInW = 0, preInH = 0;
+            bool usePre = (st.rungW == cleaned.w && st.rungH == cleaned.h &&
+                           (cleaned.w & 1) == 0 && (cleaned.h & 1) == 0);
+            if (usePre) usePre = ov_.preUnshuffleAvailable(st.rungW, st.rungH, preInW, preInH);
+            if (usePre) {
+                // Exact-size rung: pre_unshuffle computes RGB + PixelUnshuffle(2)
+                // from NV12 in one pass (same nv12_to_rgb arithmetic/values).
+                gpuOk = cl_.run("pre_unshuffle",
+                                {ClEngine::Arg::buffer(*cleanYBuf_), ClEngine::Arg::buffer(*cleanUvBuf_),
+                                 ClEngine::Arg::buffer(st.rgbSrc), ClEngine::Arg::buffer(st.rgbPre),
+                                 ClEngine::Arg::integer(cleaned.w), ClEngine::Arg::integer(cleaned.h),
+                                 ClEngine::Arg::integer(cleaned.w), ClEngine::Arg::integer(2 * ((cleaned.w + 1) / 2))},
+                                {static_cast<size_t>(cleaned.w), static_cast<size_t>(cleaned.h)});
+                if (!gpuOk) logWarn("pre_unshuffle failed (rc=" + std::to_string(cl_.lastError()) + "); GPU conversion fallback");
+            } else if (!cl_.run("nv12_to_rgb",
                          {ClEngine::Arg::buffer(*cleanYBuf_), ClEngine::Arg::buffer(*cleanUvBuf_),
                           ClEngine::Arg::buffer(st.rgbSrc), ClEngine::Arg::integer(cleaned.w),
                           ClEngine::Arg::integer(cleaned.h), ClEngine::Arg::integer(cleaned.w),
@@ -532,7 +565,6 @@ void FramePipeline::process(const NV12Frame &frame) {
                 gpuOk = false;
                 logWarn("nv12_to_rgb failed (rc=" + std::to_string(cl_.lastError()) + "); CPU conversion fallback");
             }
-            const ClBuffer *rgbInBuf = &st.rgbSrc;
             if (gpuOk && (st.rungW != cleaned.w || st.rungH != cleaned.h)) {
                 gpuOk = cl_.run("resize_rgb",
                                 {ClEngine::Arg::buffer(st.rgbSrc), ClEngine::Arg::buffer(st.rgbRung),
@@ -543,12 +575,16 @@ void FramePipeline::process(const NV12Frame &frame) {
                 rgbInBuf = &st.rgbRung;
                 if (!gpuOk) logWarn("resize_rgb failed (rc=" + std::to_string(cl_.lastError()) + "); CPU conversion fallback");
             }
+            const bool preReady = usePre;
             auto tConvIn = std::chrono::steady_clock::now();
             if (gpuOk) {
                 bool inferred = false;
                 std::string rerr;
                 if (ov_.remoteAvailable() && !hostInference_.load()) {
-                    if (ov_.inferRemote(st.rungW, st.rungH, rgbInBuf->mem, st.rgbOut.mem, rerr)) {
+                    const bool did = preReady
+                        ? ov_.inferRemotePre(st.rungW, st.rungH, rgbInBuf->mem, st.rgbPre.mem, st.rgbOut.mem, rerr)
+                        : ov_.inferRemote(st.rungW, st.rungH, rgbInBuf->mem, st.rgbOut.mem, rerr);
+                    if (did) {
                         inferred = true;
                     } else {
                         if (!remoteWarned_) {
