@@ -1,0 +1,243 @@
+{
+  "res": "640",
+  "mode": "calibrated",
+  "label": "phase7final",
+  "extra_env": [],
+  "node_stdout_tail": "\"videoW\":640},{\"t\":7.034,\"stats\":\"surface-transfer sent=166 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":471067},\"videoPaused\":false,\"videoTime\":0.9574,\"videoW\":640},{\"t\":8.04,\"stats\":\"surface-transfer sent=196 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472427},\"videoPaused\":false,\"videoTime\":1.9627,\"videoW\":640},{\"t\":9.046,\"stats\":\"surface-transfer sent=226 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472431},\"videoPaused\":false,\"videoTime\":2.9682,\"videoW\":640},{\"t\":10.055,\"stats\":\"surface-transfer sent=256 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":509425},\"videoPaused\":false,\"videoTime\":3.9753,\"videoW\":640},{\"t\":11.06,\"stats\":\"surface-transfer sent=286 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":469715},\"videoPaused\":false,\"videoTime\":4.9837,\"videoW\":640},{\"t\":12.063,\"stats\":\"surface-transfer sent=331 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":468946},\"videoPaused\":false,\"videoTime\":5.9881,\"videoW\":640},{\"t\":13.066,\"stats\":\"surface-transfer sent=361 fps=30 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":471016},\"videoPaused\":false,\"videoTime\":0.9797,\"videoW\":640},{\"t\":14.076,\"stats\":\"surface-transfer sent=391 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.6ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472286},\"videoPaused\":false,\"videoTime\":1.9839,\"videoW\":640},{\"t\":15.084,\"stats\":\"surface-transfer sent=421 fps=30 rx=0/- drawn=0 cb=29 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472448},\"videoPaused\":false,\"videoTime\":2.9955,\"videoW\":640}]}\n",
+  "node_stderr_tail": "extension load: {\"id\":\"pbkaliphalhpigfpnbopaajlmkpnhaoc\"}\n",
+  "page_samples_steady": [
+    {
+      "t": 4.017,
+      "stats": "surface-transfer sent=76 fps=29 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 519166
+      },
+      "videoPaused": false,
+      "videoTime": 3.9502,
+      "videoW": 640
+    },
+    {
+      "t": 5.024,
+      "stats": "surface-transfer sent=106 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 469619
+      },
+      "videoPaused": false,
+      "videoTime": 4.955,
+      "videoW": 640
+    },
+    {
+      "t": 6.029,
+      "stats": "surface-transfer sent=136 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 468874
+      },
+      "videoPaused": false,
+      "videoTime": 5.9607,
+      "videoW": 640
+    },
+    {
+      "t": 7.034,
+      "stats": "surface-transfer sent=166 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 471067
+      },
+      "videoPaused": false,
+      "videoTime": 0.9574,
+      "videoW": 640
+    },
+    {
+      "t": 8.04,
+      "stats": "surface-transfer sent=196 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472427
+      },
+      "videoPaused": false,
+      "videoTime": 1.9627,
+      "videoW": 640
+    },
+    {
+      "t": 9.046,
+      "stats": "surface-transfer sent=226 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472431
+      },
+      "videoPaused": false,
+      "videoTime": 2.9682,
+      "videoW": 640
+    },
+    {
+      "t": 10.055,
+      "stats": "surface-transfer sent=256 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 509425
+      },
+      "videoPaused": false,
+      "videoTime": 3.9753,
+      "videoW": 640
+    },
+    {
+      "t": 11.06,
+      "stats": "surface-transfer sent=286 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 469715
+      },
+      "videoPaused": false,
+      "videoTime": 4.9837,
+      "videoW": 640
+    },
+    {
+      "t": 12.063,
+      "stats": "surface-transfer sent=331 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 468946
+      },
+      "videoPaused": false,
+      "videoTime": 5.9881,
+      "videoW": 640
+    },
+    {
+      "t": 13.066,
+      "stats": "surface-transfer sent=361 fps=30 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 471016
+      },
+      "videoPaused": false,
+      "videoTime": 0.9797,
+      "videoW": 640
+    },
+    {
+      "t": 14.076,
+      "stats": "surface-transfer sent=391 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.6ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472286
+      },
+      "videoPaused": false,
+      "videoTime": 1.9839,
+      "videoW": 640
+    },
+    {
+      "t": 15.084,
+      "stats": "surface-transfer sent=421 fps=30 rx=0/- drawn=0 cb=29 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472448
+      },
+      "videoPaused": false,
+      "videoTime": 2.9955,
+      "videoW": 640
+    }
+  ],
+  "surface_presentation": {
+    "canvas_sizes": [
+      [
+        1280,
+        720
+      ]
+    ],
+    "changed_interval_fraction": 1.0,
+    "changed_interval_fps": 0.9939459654829673,
+    "samples": 12
+  },
+  "content_stats": {
+    "sent_fps_median": 32,
+    "cb_median": 30,
+    "inflight_median": 1,
+    "copy_ms_median": 0.4
+  },
+  "engine_status_steady": {
+    "presented_fps_median": 30.914346485793512,
+    "presentation_p50_ms_median": 47.300048828125,
+    "presentation_p95_ms_median": 64.500244140625,
+    "presentation_p99_ms_median": 71.300048828125,
+    "status_text": "Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7",
+    "stats_text": "30 fps presented \u00b7 76 ms p95",
+    "processing_ms_median": 24.254726461973192,
+    "source_fps_median": 31.74373007366704,
+    "output_fps_median": 31.74373007366704,
+    "enhancing_frac": 1.0,
+    "sample_windows": 23
+  },
+  "resources": {
+    "engine_cpu_pct_1core_median": 98.24466710563767,
+    "chrome_cpu_pct_1core_median": 101.2453016386669,
+    "engine_rss_mb_median": 184.60672,
+    "chrome_rss_mb_median": 2312.982528
+  },
+  "stage_profile_p50_p95_ms": {
+    "pre": {
+      "p50": 2.087,
+      "p95": 2.999
+    },
+    "convIn": {
+      "p50": 0.479,
+      "p95": 0.575
+    },
+    "infer": {
+      "p50": 19.23,
+      "p95": 22.19
+    },
+    "convOut": {
+      "p50": 0.731,
+      "p95": 0.815
+    },
+    "post": {
+      "p50": 1.512,
+      "p95": 2.389
+    },
+    "send": {
+      "p50": 0.393,
+      "p95": 0.545
+    },
+    "upload": {
+      "p50": 0.056,
+      "p95": 0.104
+    },
+    "download": {
+      "p50": 0.256,
+      "p95": 0.361
+    },
+    "remote": 1,
+    "gpuconv": 1,
+    "samples": 120,
+    "max_samples": 120
+  },
+  "stage_profile_last_ema_ms": {
+    "preprocess": 2.32,
+    "convert_in": 0.55,
+    "infer": 22.45,
+    "convert_out": 0.72,
+    "post": 1.81,
+    "send_pack": 0.46,
+    "profile_lines": 13
+  },
+  "bridge_delivery_tail_avg": {
+    "offered_fps": 30.555555555555557,
+    "delivered_fps": 30.555555555555557,
+    "dropped_per_s": 0.0
+  },
+  "engine_log_tail": "[clarit-engine] profile p50/p95 ms: pre=2.001/2.827 convIn=0.441/0.505 infer=19.25/20.05 convOut=0.664/0.814 post=1.384/2.363 send=0.354/0.551 upload=0.057/0.092 download=0.215/0.319 (remote=1 gpuconv=1 n=120)\n[clarit-engine] profile ema ms: pre=2.12 convIn=0.41 infer=18.96 convOut=0.83 post=1.54 send/pack=0.39 (remote=1 gpuconv=1)\n[clarit-engine] bridge offered=31fps delivered=31 dropped=0 unmatched=0\n[clarit-engine] profile p50/p95 ms: pre=2.034/3.031 convIn=0.443/0.505 infer=19.24/20.05 convOut=0.714/0.817 post=1.398/2.432 send=0.367/0.574 upload=0.057/0.100 download=0.219/0.326 (remote=1 gpuconv=1 n=120)\n[clarit-engine] profile ema ms: pre=2.18 convIn=0.41 infer=19.13 convOut=0.73 post=1.60 send/pack=0.43 (remote=1 gpuconv=1)\n[clarit-engine] bridge offered=31fps delivered=31 dropped=0 unmatched=0\n[clarit-engine] profile p50/p95 ms: pre=2.037/2.926 convIn=0.450/0.534 infer=19.32/20.05 convOut=0.725/0.817 post=1.415/2.410 send=0.367/0.574 upload=0.058/0.100 download=0.224/0.353 (remote=1 gpuconv=1 n=120)\n[clarit-engine] profile ema ms: pre=2.12 convIn=0.53 infer=19.13 convOut=0.77 post=1.60 send/pack=0.38 (remote=1 gpuconv=1)\n[clarit-engine] bridge offered=29fps delivered=29 dropped=0 unmatched=0\n[clarit-engine] profile p50/p95 ms: pre=1.991/2.926 convIn=0.464/0.545 infer=19.18/19.63 convOut=0.713/0.793 post=1.416/2.389 send=0.373/0.529 upload=0.055/0.097 download=0.222/0.314 (remote=1 gpuconv=1 n=120)\n[clarit-engine] profile ema ms: pre=1.95 convIn=0.43 infer=18.56 convOut=0.71 post=1.48 send/pack=0.40 (remote=1 gpuconv=1)\n[clarit-engine] bridge offered=30fps delivered=30 dropped=0 unmatched=0\n[clarit-engine] profile p50/p95 ms: pre=2.087/2.999 convIn=0.479/0.575 infer=19.23/22.19 convOut=0.731/0.815 post=1.512/2.389 send=0.393/0.545 upload=0.056/0.104 download=0.256/0.361 (remote=1 gpuconv=1 n=120)\n[clarit-engine] profile ema ms: pre=2.32 convIn=0.55 infer=22.45 convOut=0.72 post=1.81 send/pack=0.46 (remote=1 gpuconv=1)\n[clarit-engine] bridge offered=29fps delivered=29 dropped=0 unmatched=0"
+}

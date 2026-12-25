@@ -38,11 +38,11 @@
     },
     "overlay_pixels_enhanced": {
       "pass": true,
-      "detail": "{'samples': 1125, 'mean': 118.2016702222222, 'std': 43.7302729523567, 'colors': 311}"
+      "detail": "{'samples': 1125, 'mean': 118.1771328, 'std': 43.64389903697035, 'colors': 313}"
     },
     "capture_session_enhancing": {
       "pass": true,
-      "detail": "status=Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7 outFPS=23.781315135442927"
+      "detail": "status=Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7 outFPS=24.95329261882449"
     },
     "overlay_follows_video_rect": {
       "pass": true,
@@ -161,9 +161,9 @@
     "raw": "\nxwininfo: Window id: 0x1400003 \"lucid-overlay\"\n\n  Absolute upper-left X:  560\n  Absolute upper-left Y:  347\n  Relative upper-left X:  560\n  Relative upper-left Y:  347\n  Width: 800\n  Height: 450\n  Depth: 24\n  Visual: 0x23\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x22 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: yes\n  Corners:  +560+347  -560+347  -560-283  +560-283\n  -geometry 800x450+560+347\n\n",
     "pixels": {
       "samples": 1125,
-      "mean": 118.2016702222222,
-      "std": 43.7302729523567,
-      "colors": 311
+      "mean": 118.1771328,
+      "std": 43.64389903697035,
+      "colors": 313
     }
   },
   "pixels": {
@@ -189,8 +189,8 @@
     }
   },
   "pipeline": {
-    "outputFPS": 23.781315135442927,
-    "processingMs": 35.04697175426561,
+    "outputFPS": 24.95329261882449,
+    "processingMs": 32.03254331390862,
     "outputWidth": 1280,
     "outputHeight": 720
   },

@@ -66,6 +66,12 @@ struct NV12Frame {
 // (upstream drops such frames silently at this layer).
 std::optional<NV12Frame> convertToNV12(const DecodedFrameHeader &hdr, const uint8_t *payload, size_t payloadLen);
 
+// Upstream TiledVideoToolboxUpscaler.prepareSource centre-siting resample:
+// shift interleaved NV12 chroma +0.25 chroma texels horizontally (half a luma
+// pixel) with edge clamp and round-to-nearest. Applied to browser decoded
+// frames when stageSiting <= 0.5 (left-sited default is a no-op).
+void shiftChromaToCenter(NV12Frame &frame);
+
 // Documented conversion helpers (docs/colour-and-resize.md), CHW-planar RGB:
 // NV12 (video-range BT.709) -> RGB float [0,1], nearest chroma upsampling.
 std::vector<float> nv12ToRgbFloat(const NV12Frame &frame);

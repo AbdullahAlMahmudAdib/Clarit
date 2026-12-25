@@ -72,8 +72,10 @@ void Coordinator::routerLoop() {
         auto frame = convertToNV12(msg->header, msg->payload.data(), msg->payload.size());
         if (frame) {
             bool use = true;
+            bool centerChroma = false;
             {
                 std::lock_guard<std::recursive_mutex> lk(mutex_);
+                centerChroma = tuning_.stageSiting <= 0.5f;
                 if (session_ && session_->id == frame->session) {
                     if (session_->usingScreenCapture) use = false;
                     else session_->decodedFrames++;
@@ -81,7 +83,10 @@ void Coordinator::routerLoop() {
                     use = false;  // frame for another session
                 }
             }
-            if (use) pipeline_.enqueue(std::move(*frame));
+            if (use) {
+                if (centerChroma) shiftChromaToCenter(*frame);
+                pipeline_.enqueue(std::move(*frame));
+            }
         }
     }
 }
@@ -489,9 +494,8 @@ void Coordinator::refreshPresentationState() {
     }
 }
 
-void Coordinator::broadcastStatus() {
+Json Coordinator::statusSnapshot() {
     Json status;
-    PipelineStats statsCopy;
     {
         std::lock_guard<std::recursive_mutex> lk(mutex_);
         refreshPresentationState();
@@ -499,6 +503,16 @@ void Coordinator::broadcastStatus() {
         status = Json::makeObject();
         status.set("type", Json::makeString("status"));
         status.set("enabled", Json::makeBool(persisted_.enabled));
+        // Phase 6 additions for lucid-ui (bridge clients ignore unknowns).
+        status.set("connected", Json::makeBool(!connectedBrowsers_.empty()));
+        const char *strengthName = "standard";
+        switch (persisted_.strength) {
+            case Strength::Off: strengthName = "off"; break;
+            case Strength::Subtle: strengthName = "subtle"; break;
+            case Strength::Standard: strengthName = "standard"; break;
+            case Strength::Strong: strengthName = "strong"; break;
+        }
+        status.set("strength", Json::makeString(strengthName));
         if (session_) status.set("activeSession", Json::makeString(session_->id));
         status.set("captureIntervalMilliseconds", Json::makeNumber(std::max(0.0, lastStats_.processingMilliseconds * 1.05)));
         status.set("enhancing", Json::makeBool(isEnhancing_));
@@ -506,7 +520,7 @@ void Coordinator::broadcastStatus() {
         status.set("engine", Json::makeString("learned"));
         Json engines = Json::makeArray(); engines.arr.push_back(Json::makeString("learned"));
         status.set("engines", engines);
-        Json labels = Json::makeArray(); labels.arr.push_back(Json::makeString("Lucid"));
+        Json labels = Json::makeArray(); labels.arr.push_back(Json::makeString("Clarit"));
         status.set("engineLabels", labels);
         status.set("tuning", tuning_.toDictionary());
         status.set("status", Json::makeString(statusLine_));
@@ -523,10 +537,30 @@ void Coordinator::broadcastStatus() {
         status.set("outputWidth", Json::makeNumber(lastStats_.outputWidth));
         status.set("outputHeight", Json::makeNumber(lastStats_.outputHeight));
         if (lastStats_.lastError) status.set("error", Json::makeString(*lastStats_.lastError));
-        statsCopy = lastStats_;
     }
-    (void)statsCopy;
+    return status;
+}
+
+void Coordinator::broadcastStatus() {
+    Json status = statusSnapshot();
     bridge_.broadcastStatus(status);
+    if (statusListener_) statusListener_(status);
+}
+
+void Coordinator::applyStrength(Strength s) {
+    {
+        std::lock_guard<std::recursive_mutex> lk(mutex_);
+        persisted_.strength = s;
+        savePersistedSettings(persisted_);
+        tuning_.apply(s);
+        reloadTuning();
+    }
+    broadcastStatus();
+}
+
+void Coordinator::setStatusListener(std::function<void(const Json &)> listener) {
+    std::lock_guard<std::recursive_mutex> lk(mutex_);
+    statusListener_ = std::move(listener);
 }
 
 }  // namespace lucid

@@ -1,0 +1,50 @@
+[clarit-engine] models: /tmp/opencode/final-deb-extract/usr/bin/../share/clarit/models/openvino
+[clarit-engine] shaders: /tmp/opencode/final-deb-extract/usr/bin/../share/clarit/shaders
+[clarit-engine] OpenCL device: Intel(R) UHD Graphics driver 26.05.037020
+[clarit-engine] OpenVINO RemoteContext created over shared OpenCL context
+[clarit-engine] OpenVINO devices: [CPU,GPU] precision=fp16 preference=auto
+[clarit-engine] OpenCL kernel ready: deband_plane
+[clarit-engine] OpenCL kernel ready: motion_blocks
+[clarit-engine] OpenCL kernel ready: taa_luma
+[clarit-engine] OpenCL kernel ready: detail_enhance_luma
+[clarit-engine] OpenCL kernel ready: grade_luma
+[clarit-engine] OpenCL kernel ready: measure_frame
+[clarit-engine] OpenCL kernel ready: deblock_luma
+[clarit-engine] OpenCL kernel ready: loop_filter_luma
+[clarit-engine] OpenCL kernel ready: cdef_direction
+[clarit-engine] OpenCL kernel ready: cdef_filter
+[clarit-engine] OpenCL kernel ready: grade_chroma
+[clarit-engine] OpenCL kernel ready: oklab_chroma
+[clarit-engine] OpenCL kernel ready: apply_luma_gain
+[clarit-engine] OpenCL kernel ready: nv12_to_rgb
+[clarit-engine] OpenCL kernel ready: pre_unshuffle
+[clarit-engine] OpenCL kernel ready: resize_rgb
+[clarit-engine] OpenCL kernel ready: rgb_to_nv12
+[clarit-engine] GPU colour conversion disabled by LUCID_GPU_CONVERT=0 (Phase 2 CPU path)
+[clarit-engine] Browser bridge listening on ws://127.0.0.1:47811
+[clarit-engine] D-Bus UI service registered on session bus (org.lucid.Engine)
+[clarit-engine] Bridge token issuer on http://127.0.0.1:47812/token
+[clarit-engine] clarit-engine ready (bridge=47811, token=47812)
+[clarit-engine] compiled lucidnano_256x144 (fp16) on GPU
+[clarit-engine] compiled lucidnano_320x180 (fp16) on GPU
+[clarit-engine] compiled lucidnano_432x240 (fp16) on GPU
+[clarit-engine] compiled lucidnano_480x270 (fp16) on GPU
+[clarit-engine] compiled lucidnano_640x360 (fp16) on GPU
+[clarit-engine] compiled lucidnano_864x480 (fp16) on GPU
+[clarit-engine] compiled lucidnano_1280x720 (fp16) on GPU
+[clarit-engine] device calibration measured and saved (7 rungs)
+[clarit-engine] Bridge: browser authenticated
+[clarit-engine] session 78022f22: chrome video 480x270 (page-decoded)
+[clarit-engine] pipeline stages: 480x270 -> rung 480x270 -> 960x540
+[clarit-engine] Bridge: browser authenticated
+[clarit-engine] compiled lucidnano_480x270 (fp16) on GPU
+[clarit-engine] bridge offered=0fps delivered=0 dropped=0 unmatched=0
+[clarit-engine] pipeline produced first frame
+[clarit-engine] bridge offered=12fps delivered=12 dropped=0 unmatched=0
+[clarit-engine] Bridge: browser authenticated
+[clarit-engine] bridge offered=13fps delivered=13 dropped=0 unmatched=0
+[clarit-engine] Bridge: rejected handshake
+[clarit-engine] bridge offered=5fps delivered=5 dropped=0 unmatched=0
+[clarit-engine] bridge offered=13fps delivered=13 dropped=0 unmatched=0
+[clarit-engine] bridge offered=28fps delivered=28 dropped=0 unmatched=0
+[clarit-engine] shutting down

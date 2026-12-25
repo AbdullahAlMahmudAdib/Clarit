@@ -1,0 +1,25 @@
+{
+  "result": {
+    "gpuErrs": [],
+    "video": {
+      "label": "video",
+      "error": "OperationError: Failed to execute 'importExternalTexture' on 'GPUDevice': Failed to import texture from video element that doesn't have back resource."
+    },
+    "bufferFrame": {
+      "label": "buffer",
+      "sum": 345475.0341796875,
+      "maxR": 1,
+      "head": [
+        0,
+        0.99560546875,
+        0.501953125,
+        1,
+        0,
+        0.99560546875,
+        0.501953125,
+        1
+      ]
+    }
+  },
+  "logs": []
+}

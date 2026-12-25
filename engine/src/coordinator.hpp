@@ -6,6 +6,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -46,6 +47,15 @@ public:
     void onPipelineStats(PipelineStats stats);
     void onFirstFrame();
     void broadcastStatus();
+
+    // Phase 6 (lucid-ui): the same status payload broadcast to browsers,
+    // returned for the D-Bus service. Adds "connected" and "strength".
+    Json statusSnapshot();
+    // Persist strength, apply its preset, reload tuning (upstream
+    // AppCoordinator.onStrengthChanged + MenuBarController.strength setter).
+    void applyStrength(Strength s);
+    // Notified with each broadcast status (D-Bus StatusChanged signal).
+    void setStatusListener(std::function<void(const Json &)> listener);
 
 private:
     struct Session {
@@ -109,6 +119,7 @@ private:
     std::string statusLine_ = "Waiting for browser video";
     std::string statsLine_;
     bool isEnhancing_ = false;
+    std::function<void(const Json &)> statusListener_;
     std::set<std::string> connectedBrowsers_;
 
     // Frame router: one pending decoded frame (upstream DecodedFrameRouter).

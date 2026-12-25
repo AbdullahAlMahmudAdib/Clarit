@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Clarit
+Comment=Real-time AI video enhancement for your browser
+Exec=clarit
+Icon=com.clarit.App
+Terminal=false
+Categories=AudioVideo;Video;Utility;
+StartupNotify=true
+StartupWMClass=com.clarit.App
+Keywords=video;enhance;upscale;AI;

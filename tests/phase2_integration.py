@@ -174,7 +174,7 @@ def main():
     env = dict(os.environ)
     env.update({"LUCID_EPHEMERAL": "1", "LUCID_BRIDGE_PORT": str(BRIDGE_PORT),
                 "LUCID_TOKEN_PORT": str(TOKEN_PORT)})
-    proc = subprocess.Popen([str(ROOT / "build/lucid-engine")], cwd=str(ROOT), env=env,
+    proc = subprocess.Popen([str(ROOT / "build/clarit-engine")], cwd=str(ROOT), env=env,
                             stdout=open("/tmp/opencode/phase2-engine.log", "wb"), stderr=subprocess.STDOUT)
     try:
         # wait for token endpoint

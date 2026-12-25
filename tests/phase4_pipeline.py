@@ -48,7 +48,7 @@ def start_engine(env_extra, log_path):
     env.update({"LUCID_EPHEMERAL": "1", "LUCID_BRIDGE_PORT": str(BRIDGE_PORT),
                 "LUCID_TOKEN_PORT": str(TOKEN_PORT), "LUCID_DEBUG": "1"})
     env.update(env_extra)
-    return subprocess.Popen([str(ROOT / "build/lucid-engine")], cwd=str(ROOT), env=env,
+    return subprocess.Popen([str(ROOT / "build/clarit-engine")], cwd=str(ROOT), env=env,
                             stdout=open(log_path, "wb"), stderr=subprocess.STDOUT)
 
 

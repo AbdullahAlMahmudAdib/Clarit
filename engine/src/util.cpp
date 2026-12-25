@@ -126,8 +126,8 @@ bool writeFile600(const std::string &path, const std::string &content) {
     return true;
 }
 
-void logInfo(const std::string &msg) { std::fprintf(stderr, "[lucid-engine] %s\n", msg.c_str()); std::fflush(stderr); }
-void logWarn(const std::string &msg) { std::fprintf(stderr, "[lucid-engine] WARN %s\n", msg.c_str()); std::fflush(stderr); }
+void logInfo(const std::string &msg) { std::fprintf(stderr, "[clarit-engine] %s\n", msg.c_str()); std::fflush(stderr); }
+void logWarn(const std::string &msg) { std::fprintf(stderr, "[clarit-engine] WARN %s\n", msg.c_str()); std::fflush(stderr); }
 void logDebug(const std::string &msg) { if (debugLogging()) logInfo(msg); }
 
 std::string kernelVersion() {

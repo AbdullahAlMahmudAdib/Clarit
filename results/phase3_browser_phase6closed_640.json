@@ -1,0 +1,243 @@
+{
+  "res": "640",
+  "mode": "calibrated",
+  "label": "phase6closed",
+  "extra_env": [],
+  "node_stdout_tail": "ideoW\":640},{\"t\":7.042,\"stats\":\"surface-transfer sent=166 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":471094},\"videoPaused\":false,\"videoTime\":0.9821,\"videoW\":640},{\"t\":8.048,\"stats\":\"surface-transfer sent=196 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472203},\"videoPaused\":false,\"videoTime\":1.9877,\"videoW\":640},{\"t\":9.057,\"stats\":\"surface-transfer sent=241 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472385},\"videoPaused\":false,\"videoTime\":2.9921,\"videoW\":640},{\"t\":10.062,\"stats\":\"surface-transfer sent=271 fps=31 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":509814},\"videoPaused\":false,\"videoTime\":4.0019,\"videoW\":640},{\"t\":11.064,\"stats\":\"surface-transfer sent=301 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":469517},\"videoPaused\":false,\"videoTime\":5.0054,\"videoW\":640},{\"t\":12.069,\"stats\":\"surface-transfer sent=331 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":468886},\"videoPaused\":false,\"videoTime\":0.0049,\"videoW\":640},{\"t\":13.074,\"stats\":\"surface-transfer sent=361 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":470976},\"videoPaused\":false,\"videoTime\":1.0103,\"videoW\":640},{\"t\":14.088,\"stats\":\"surface-transfer sent=391 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472254},\"videoPaused\":false,\"videoTime\":2.0144,\"videoW\":640},{\"t\":15.094,\"stats\":\"surface-transfer sent=421 fps=30 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360\",\"surface\":{\"w\":1280,\"h\":720,\"hash\":472405},\"videoPaused\":false,\"videoTime\":3.0297,\"videoW\":640}]}\n",
+  "node_stderr_tail": "extension load: {\"id\":\"naoomecfeklkgnakkadbddgalpoaafib\"}\n",
+  "page_samples_steady": [
+    {
+      "t": 4.026,
+      "stats": "surface-transfer sent=76 fps=30 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 513765
+      },
+      "videoPaused": false,
+      "videoTime": 3.9713,
+      "videoW": 640
+    },
+    {
+      "t": 5.034,
+      "stats": "surface-transfer sent=106 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 469645
+      },
+      "videoPaused": false,
+      "videoTime": 4.977,
+      "videoW": 640
+    },
+    {
+      "t": 6.037,
+      "stats": "surface-transfer sent=136 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 468940
+      },
+      "videoPaused": false,
+      "videoTime": 5.9834,
+      "videoW": 640
+    },
+    {
+      "t": 7.042,
+      "stats": "surface-transfer sent=166 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 471094
+      },
+      "videoPaused": false,
+      "videoTime": 0.9821,
+      "videoW": 640
+    },
+    {
+      "t": 8.048,
+      "stats": "surface-transfer sent=196 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472203
+      },
+      "videoPaused": false,
+      "videoTime": 1.9877,
+      "videoW": 640
+    },
+    {
+      "t": 9.057,
+      "stats": "surface-transfer sent=241 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472385
+      },
+      "videoPaused": false,
+      "videoTime": 2.9921,
+      "videoW": 640
+    },
+    {
+      "t": 10.062,
+      "stats": "surface-transfer sent=271 fps=31 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 509814
+      },
+      "videoPaused": false,
+      "videoTime": 4.0019,
+      "videoW": 640
+    },
+    {
+      "t": 11.064,
+      "stats": "surface-transfer sent=301 fps=33 rx=0/- drawn=0 cb=31 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 469517
+      },
+      "videoPaused": false,
+      "videoTime": 5.0054,
+      "videoW": 640
+    },
+    {
+      "t": 12.069,
+      "stats": "surface-transfer sent=331 fps=32 rx=0/- drawn=0 cb=30 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 468886
+      },
+      "videoPaused": false,
+      "videoTime": 0.0049,
+      "videoW": 640
+    },
+    {
+      "t": 13.074,
+      "stats": "surface-transfer sent=361 fps=31 rx=0/- drawn=0 cb=30 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 470976
+      },
+      "videoPaused": false,
+      "videoTime": 1.0103,
+      "videoW": 640
+    },
+    {
+      "t": 14.088,
+      "stats": "surface-transfer sent=391 fps=32 rx=0/- drawn=0 cb=31 inflight=1 copy=0.5ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472254
+      },
+      "videoPaused": false,
+      "videoTime": 2.0144,
+      "videoW": 640
+    },
+    {
+      "t": 15.094,
+      "stats": "surface-transfer sent=421 fps=30 rx=0/- drawn=0 cb=31 inflight=1 copy=0.4ms buf=0kB err=0 I420 640x360",
+      "surface": {
+        "w": 1280,
+        "h": 720,
+        "hash": 472405
+      },
+      "videoPaused": false,
+      "videoTime": 3.0297,
+      "videoW": 640
+    }
+  ],
+  "surface_presentation": {
+    "canvas_sizes": [
+      [
+        1280,
+        720
+      ]
+    ],
+    "changed_interval_fraction": 1.0,
+    "changed_interval_fps": 0.9938561619082039,
+    "samples": 12
+  },
+  "content_stats": {
+    "sent_fps_median": 32,
+    "cb_median": 31,
+    "inflight_median": 1,
+    "copy_ms_median": 0.4
+  },
+  "engine_status_steady": {
+    "presented_fps_median": 31.388814795755042,
+    "presentation_p50_ms_median": 52.39990234375,
+    "presentation_p95_ms_median": 63.7001953125,
+    "presentation_p99_ms_median": 69.2001953125,
+    "status_text": "Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7",
+    "stats_text": "30 fps presented \u00b7 67 ms p95",
+    "processing_ms_median": 23.622747350964094,
+    "source_fps_median": 31.277874083872536,
+    "output_fps_median": 31.277874083872536,
+    "enhancing_frac": 1.0,
+    "sample_windows": 23
+  },
+  "resources": {
+    "engine_cpu_pct_1core_median": 96.41904494669606,
+    "chrome_cpu_pct_1core_median": 104.33507998277199,
+    "engine_rss_mb_median": 200.753152,
+    "chrome_rss_mb_median": 2377.551872
+  },
+  "stage_profile_p50_p95_ms": {
+    "pre": {
+      "p50": 2.025,
+      "p95": 3.08
+    },
+    "convIn": {
+      "p50": 0.441,
+      "p95": 0.545
+    },
+    "infer": {
+      "p50": 19.33,
+      "p95": 20.34
+    },
+    "convOut": {
+      "p50": 0.647,
+      "p95": 0.798
+    },
+    "post": {
+      "p50": 1.478,
+      "p95": 2.679
+    },
+    "send": {
+      "p50": 0.357,
+      "p95": 0.529
+    },
+    "upload": {
+      "p50": 0.051,
+      "p95": 0.097
+    },
+    "download": {
+      "p50": 0.231,
+      "p95": 0.331
+    },
+    "remote": 1,
+    "gpuconv": 1,
+    "samples": 120,
+    "max_samples": 120
+  },
+  "stage_profile_last_ema_ms": {
+    "preprocess": 2.43,
+    "convert_in": 0.45,
+    "infer": 19.33,
+    "convert_out": 0.69,
+    "post": 1.75,
+    "send_pack": 0.39,
+    "profile_lines": 14
+  },
+  "bridge_delivery_tail_avg": {
+    "offered_fps": 30.77777777777778,
+    "delivered_fps": 30.77777777777778,
+    "dropped_per_s": 0.0
+  },
+  "engine_log_tail": "[lucid-engine] bridge offered=31fps delivered=31 dropped=0 unmatched=0\n[lucid-engine] profile p50/p95 ms: pre=1.964/3.061 convIn=0.420/0.468 infer=18.70/19.21 convOut=0.578/0.628 post=1.377/2.480 send=0.344/0.535 upload=0.050/0.089 download=0.206/0.292 (remote=1 gpuconv=1 n=120)\n[lucid-engine] profile ema ms: pre=2.10 convIn=0.44 infer=19.21 convOut=0.61 post=1.57 send/pack=0.41 (remote=1 gpuconv=1)\n[lucid-engine] bridge offered=30fps delivered=30 dropped=0 unmatched=0\n[lucid-engine] profile p50/p95 ms: pre=1.966/3.077 convIn=0.426/0.482 infer=18.82/20.32 convOut=0.587/0.653 post=1.408/2.590 send=0.332/0.533 upload=0.050/0.089 download=0.212/0.299 (remote=1 gpuconv=1 n=120)\n[lucid-engine] profile ema ms: pre=2.08 convIn=0.37 infer=19.02 convOut=0.62 post=1.52 send/pack=0.38 (remote=1 gpuconv=1)\n[lucid-engine] bridge offered=31fps delivered=31 dropped=0 unmatched=0\n[lucid-engine] profile p50/p95 ms: pre=1.987/3.080 convIn=0.434/0.527 infer=19.03/20.32 convOut=0.602/0.661 post=1.444/2.590 send=0.340/0.529 upload=0.050/0.093 download=0.222/0.292 (remote=1 gpuconv=1 n=120)\n[lucid-engine] profile ema ms: pre=2.04 convIn=0.46 infer=19.09 convOut=0.61 post=1.55 send/pack=0.38 (remote=1 gpuconv=1)\n[lucid-engine] bridge offered=30fps delivered=30 dropped=0 unmatched=0\n[lucid-engine] profile p50/p95 ms: pre=2.002/2.780 convIn=0.443/0.545 infer=19.23/20.34 convOut=0.627/0.798 post=1.460/2.590 send=0.351/0.523 upload=0.051/0.093 download=0.228/0.323 (remote=1 gpuconv=1 n=120)\n[lucid-engine] profile ema ms: pre=2.24 convIn=0.51 infer=19.59 convOut=0.74 post=1.67 send/pack=0.36 (remote=1 gpuconv=1)\n[lucid-engine] bridge offered=30fps delivered=30 dropped=0 unmatched=0\n[lucid-engine] profile p50/p95 ms: pre=2.025/3.080 convIn=0.441/0.545 infer=19.33/20.34 convOut=0.647/0.798 post=1.478/2.679 send=0.357/0.529 upload=0.051/0.097 download=0.231/0.331 (remote=1 gpuconv=1 n=120)\n[lucid-engine] profile ema ms: pre=2.43 convIn=0.45 infer=19.33 convOut=0.69 post=1.75 send/pack=0.39 (remote=1 gpuconv=1)"
+}

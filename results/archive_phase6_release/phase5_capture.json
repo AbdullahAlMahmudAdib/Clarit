@@ -1,0 +1,204 @@
+{
+  "checks": {
+    "engine_started": {
+      "pass": true,
+      "detail": ""
+    },
+    "window_matched_session_admitted": {
+      "pass": true,
+      "detail": "status=Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7"
+    },
+    "log_window_matched": {
+      "pass": true,
+      "detail": ""
+    },
+    "six_second_fallback_overlay": {
+      "pass": true,
+      "detail": "seconds=7.2 expected=(560, 347, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}"
+    },
+    "log_six_second_fallback": {
+      "pass": true,
+      "detail": ""
+    },
+    "overlay_exists_at_video_box": {
+      "pass": true,
+      "detail": "expected=(560, 347, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}"
+    },
+    "overlay_viewable": {
+      "pass": true,
+      "detail": ""
+    },
+    "overlay_override_redirect": {
+      "pass": true,
+      "detail": ""
+    },
+    "overlay_input_transparent": {
+      "pass": true,
+      "detail": "input_shape_rects=0"
+    },
+    "overlay_pixels_enhanced": {
+      "pass": true,
+      "detail": "{'samples': 1125, 'mean': 118.29047271111111, 'std': 43.83559917307932, 'colors': 306}"
+    },
+    "capture_session_enhancing": {
+      "pass": true,
+      "detail": "status=Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7 outFPS=24.963832125414548"
+    },
+    "overlay_follows_video_rect": {
+      "pass": true,
+      "detail": "expected=(530, 312, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 530, 'y': 312}"
+    },
+    "comparing_hides_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "uncomparing_restores_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "gone_stops_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "gone_stops_session": {
+      "pass": true,
+      "detail": "active=None"
+    },
+    "decoded_overlay_session_admitted": {
+      "pass": true,
+      "detail": ""
+    },
+    "decoded_frames_overlay_immediate": {
+      "pass": true,
+      "detail": "seconds=0.0 overlay={'id': '0x1400002', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}"
+    },
+    "decoded_frames_no_capture_fallback": {
+      "pass": true,
+      "detail": ""
+    },
+    "decoded_overlay_pixels": {
+      "pass": true,
+      "detail": "{'samples': 1125, 'mean': 127.14243928888888, 'std': 86.31837252940458, 'colors': 18}"
+    },
+    "stale_decoded_overlay_initially_visible": {
+      "pass": true,
+      "detail": ""
+    },
+    "stale_overlay_hides_decoded_source": {
+      "pass": true,
+      "detail": ""
+    },
+    "decoded_overlay_restores_after_stale": {
+      "pass": true,
+      "detail": ""
+    },
+    "page_drawing_hides_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "log_page_drawing": {
+      "pass": true,
+      "detail": ""
+    },
+    "page_drawing_receives_luce": {
+      "pass": true,
+      "detail": ""
+    },
+    "log_overlay_fallback": {
+      "pass": true,
+      "detail": ""
+    },
+    "page_stopped_drawing_restores_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "overlayB_gone": {
+      "pass": true,
+      "detail": ""
+    },
+    "decoded_drawn_needs_no_window": {
+      "pass": true,
+      "detail": ""
+    },
+    "log_page_decoded": {
+      "pass": true,
+      "detail": ""
+    },
+    "decoded_path_six_second_timeout": {
+      "pass": true,
+      "detail": ""
+    },
+    "unmatched_window_status": {
+      "pass": true,
+      "detail": "status=Browser window not found active=None"
+    },
+    "engine2_started": {
+      "pass": true,
+      "detail": ""
+    },
+    "disabled_fallback_status": {
+      "pass": true,
+      "detail": "status=Browser cannot provide decoded frames active=None"
+    },
+    "disabled_fallback_no_overlay": {
+      "pass": true,
+      "detail": ""
+    },
+    "disabled_fallback_logged": {
+      "pass": true,
+      "detail": ""
+    }
+  },
+  "overlay": {
+    "id": "0x1400003",
+    "title": "lucid-overlay",
+    "w": 800,
+    "h": 450,
+    "x": 560,
+    "y": 347,
+    "viewable": true,
+    "override_redirect": true,
+    "raw": "\nxwininfo: Window id: 0x1400003 \"lucid-overlay\"\n\n  Absolute upper-left X:  560\n  Absolute upper-left Y:  347\n  Relative upper-left X:  560\n  Relative upper-left Y:  347\n  Width: 800\n  Height: 450\n  Depth: 24\n  Visual: 0x23\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x22 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: yes\n  Corners:  +560+347  -560+347  -560-283  +560-283\n  -geometry 800x450+560+347\n\n",
+    "pixels": {
+      "samples": 1125,
+      "mean": 118.29047271111111,
+      "std": 43.83559917307932,
+      "colors": 306
+    }
+  },
+  "pixels": {
+    "samples": 1125,
+    "mean": 127.14243928888888,
+    "std": 86.31837252940458,
+    "colors": 18
+  },
+  "follow": {
+    "expected": [
+      530,
+      312,
+      800,
+      450
+    ],
+    "got": {
+      "id": "0x1400003",
+      "title": "lucid-overlay",
+      "w": 800,
+      "h": 450,
+      "x": 530,
+      "y": 312
+    }
+  },
+  "pipeline": {
+    "outputFPS": 24.963832125414548,
+    "processingMs": 32.35772161947681,
+    "outputWidth": 1280,
+    "outputHeight": 720
+  },
+  "window": {
+    "x": 510,
+    "y": 272,
+    "w": 900,
+    "h": 600,
+    "raw": "\nxwininfo: Window id: 0x1000001 \"Phase5 Capture Test\"\n\n  Absolute upper-left X:  510\n  Absolute upper-left Y:  272\n  Relative upper-left X:  45\n  Relative upper-left Y:  65\n  Width: 900\n  Height: 600\n  Depth: 24\n  Visual: 0x23\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x22 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  +510+272  -510+272  -510-208  +510-208\n  -geometry 900x600+465+207\n\n"
+  }
+}

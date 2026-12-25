@@ -1,0 +1,61 @@
+Clarit — Linux port of Lucid
+Copyright (c) 2026 Braedon Saunders (Lucid) and Clarit contributors
+
+Clarit is a Linux port of Lucid. The original Lucid source and design are
+Copyright (c) 2026 Braedon Saunders and licensed under the MIT License; see
+LICENSE. The clarity-preserving product name, panel layout, controls, defaults
+and upstream protocol are preserved from Lucid.
+
+Clarit is licensed under the same MIT License.
+
+================================================================================
+Upstream attribution
+================================================================================
+
+Lucid
+Source: the upstream source tree vendored read-only at upstream/ (commit
+3938a83cc79704b21451b451894c9883122ae27c).
+Lucid itself is licensed under the MIT License; see LICENSE.
+
+The original notice from Lucid follows and remains in force:
+
+Lucid
+Copyright (c) 2026 Braedon Saunders
+
+Lucid itself is licensed under the MIT License; see LICENSE.
+
+This file records third-party work used by Lucid and its development tools.
+The application includes the full notices in Resources/ThirdPartyNotices.txt.
+
+================================================================================
+Third-party components
+================================================================================
+
+The full upstream third-party notices are distributed verbatim as
+THIRD-PARTY-NOTICES.txt (copied from upstream/Lucid/Resources/ThirdPartyNotices.txt).
+They cover, among others:
+
+  * NanoVSR — MIT License, Copyright (c) 2026 Filip Pawlicki, Marcel Kańduła,
+    Marcin Pucek, Kamil Dobies. Clarit's shipped weights are trained by this
+    project; no pretrained NanoVSR weights are used.
+  * SPAN — Apache License 2.0, Copyright retained in upstream
+    Resources/ThirdPartyNotices.txt. Historical models and development tools.
+  * Algorithms implemented from published descriptions: AV1 CDEF,
+    temporal accumulation, stochastic debanding, AMD FidelityFX CAS lobe,
+    Oklab, and the ITU-T H.264 deblocking filter.
+  * Test material references (Blender Foundation Big Buck Bunny / Sintel,
+    Netflix Chimera sequences); no test clips are distributed.
+
+OpenVINO runtime libraries bundled with the Debian package are licensed
+under the Apache License 2.0 (Intel Corporation); the license text is
+included in the package at /usr/share/doc/clarit/OpenVINO-LICENSE.txt and in
+this repository at licenses/OpenVINO-LICENSE.txt.
+
+================================================================================
+Trademarks
+================================================================================
+
+Clarit is not affiliated with, endorsed by, or sponsored by NVIDIA, Apple,
+Microsoft or Google. RTX Video Super Resolution is a trademark of NVIDIA
+Corporation and is named in the documentation only to describe, by comparison,
+what this project does.

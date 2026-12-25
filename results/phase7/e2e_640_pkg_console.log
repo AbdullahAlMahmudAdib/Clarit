@@ -1,0 +1,358 @@
+[e2e] PASS build_binary_present: /tmp/opencode/final-deb-extract/usr/bin/clarit-engine
+[e2e] PASS fixture_directory_present: /home/adib/Projects/Enhance Video/tests/extension-fixture
+[e2e] PASS extension_directory_present: /tmp/opencode/phase7-ext/clarit-companion
+[e2e] PASS port_8799_free: port=8799
+[e2e] PASS port_9222_free: port=9222
+[e2e] PASS port_47811_free: port=47811
+[e2e] PASS port_47812_free: port=47812
+[e2e] PASS fixture_server_started: port=8799
+[e2e] PASS fixture_http_ready: status=200 bytes=892
+[e2e] PASS engine_token_ready: len=64
+[e2e] PASS engine_ready_log
+[e2e] PASS calibrated_mode_ready: [clarit-engine] device calibration loaded (7 rungs)
+[e2e] PASS chrome_cdp_ready: Chrome/159.0.8154.112
+[e2e] PASS extension_loaded: id=pbkaliphalhpigfpnbopaajlmkpnhaoc
+[e2e] PASS page_navigation_accepted: url=http://127.0.0.1:8799/?v=640
+[e2e] PASS fixture_page_loaded: video=640x360 paused=false
+[e2e] PASS extension_content_script_injected
+[e2e] PASS extension_frames_sent: surface-transfer sent=16 fps=16 rx=0/- drawn=0 cb=14 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360
+[e2e] PASS extension_surface_present
+[e2e] PASS surface_canvas_sized: 1280x720
+[e2e] PASS surface_canvas_painted: 1280x720 hash=471166
+[e2e] PASS engine_status_enhancing: status=Enhancing Chrome video 640×360 → 2×
+[e2e] PASS engine_presentation_observed: presentedFPS=15.955703759267816 p50=51.400146484375
+[e2e] PASS no_unexpected_frame_drops: offered=22fps delivered=22fps dropped=0
+[e2e] PASS screenshot_captured: bytes=491608 pngSig=true
+[e2e] PASS bridge_rejects_invalid_token: {"closed":true,"gotStatus":false,"timeout":false}
+[e2e] PASS session_admitted_for_source_size: Enhancing Chrome video 640×360 → 2×
+[e2e] PASS frame_format_matches_source_size: surface-transfer sent=16 fps=16 rx=0/- drawn=0 cb=14 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360
+[e2e] PASS compare_engine_reports_comparing: comparing=true enhancing=false status=Showing original video
+[e2e] PASS compare_hides_enhanced_surface: {"canvas":"hidden","iframe":"hidden"}
+[e2e] PASS compare_release_restores_presentation: comparing=false enhancing=true presentedFPS=13.673176376608152
+[e2e] PASS compare_release_shows_surface: {"canvas":"visible","iframe":"visible"}
+[e2e] PASS pause_freezes_video_time: tA=2.1915 tB=2.1915
+[e2e] PASS pause_keeps_session_and_surface: surface={"w":1280,"h":720,"css":"visible","hash":472247} active=532c1678-76e0-49c0-ab6d-14bcfd60c9fe
+[e2e] PASS seek_while_paused_updates_surface: target=3.6 videoTime=3.6 hash 472213->472247
+[e2e] PASS playback_resumes_after_seek: sent 46->61 videoTime=3.8153
+[e2e] PASS playback_presents_at_10fps_after_seek: presentedFPS=18.88475087884189
+[e2e] PASS playback_surface_updates_after_seek: hash=492340
+[e2e] PASS no_frame_drops_after_compare_pause_seek: offered=23 delivered=23 dropped=0
+[e2e] OVERALL: PASS
+[e2e] wrote /home/adib/Projects/Enhance Video/results/phase7/e2e_640_pkg.json
+{
+  "res": "640",
+  "timeoutSeconds": 45,
+  "startedAt": "2026-12-24T08:14:57.485Z",
+  "checks": [
+    {
+      "name": "build_binary_present",
+      "pass": true,
+      "detail": "/tmp/opencode/final-deb-extract/usr/bin/clarit-engine"
+    },
+    {
+      "name": "fixture_directory_present",
+      "pass": true,
+      "detail": "/home/adib/Projects/Enhance Video/tests/extension-fixture"
+    },
+    {
+      "name": "extension_directory_present",
+      "pass": true,
+      "detail": "/tmp/opencode/phase7-ext/clarit-companion"
+    },
+    {
+      "name": "port_8799_free",
+      "pass": true,
+      "detail": "port=8799"
+    },
+    {
+      "name": "port_9222_free",
+      "pass": true,
+      "detail": "port=9222"
+    },
+    {
+      "name": "port_47811_free",
+      "pass": true,
+      "detail": "port=47811"
+    },
+    {
+      "name": "port_47812_free",
+      "pass": true,
+      "detail": "port=47812"
+    },
+    {
+      "name": "fixture_server_started",
+      "pass": true,
+      "detail": "port=8799"
+    },
+    {
+      "name": "fixture_http_ready",
+      "pass": true,
+      "detail": "status=200 bytes=892"
+    },
+    {
+      "name": "engine_token_ready",
+      "pass": true,
+      "detail": "len=64"
+    },
+    {
+      "name": "engine_ready_log",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "calibrated_mode_ready",
+      "pass": true,
+      "detail": "[clarit-engine] device calibration loaded (7 rungs)"
+    },
+    {
+      "name": "chrome_cdp_ready",
+      "pass": true,
+      "detail": "Chrome/159.0.8154.112"
+    },
+    {
+      "name": "extension_loaded",
+      "pass": true,
+      "detail": "id=pbkaliphalhpigfpnbopaajlmkpnhaoc"
+    },
+    {
+      "name": "page_navigation_accepted",
+      "pass": true,
+      "detail": "url=http://127.0.0.1:8799/?v=640"
+    },
+    {
+      "name": "fixture_page_loaded",
+      "pass": true,
+      "detail": "video=640x360 paused=false"
+    },
+    {
+      "name": "extension_content_script_injected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "extension_frames_sent",
+      "pass": true,
+      "detail": "surface-transfer sent=16 fps=16 rx=0/- drawn=0 cb=14 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360"
+    },
+    {
+      "name": "extension_surface_present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "surface_canvas_sized",
+      "pass": true,
+      "detail": "1280x720"
+    },
+    {
+      "name": "surface_canvas_painted",
+      "pass": true,
+      "detail": "1280x720 hash=471166"
+    },
+    {
+      "name": "engine_status_enhancing",
+      "pass": true,
+      "detail": "status=Enhancing Chrome video 640×360 → 2×"
+    },
+    {
+      "name": "engine_presentation_observed",
+      "pass": true,
+      "detail": "presentedFPS=15.955703759267816 p50=51.400146484375"
+    },
+    {
+      "name": "no_unexpected_frame_drops",
+      "pass": true,
+      "detail": "offered=22fps delivered=22fps dropped=0"
+    },
+    {
+      "name": "screenshot_captured",
+      "pass": true,
+      "detail": "bytes=491608 pngSig=true"
+    },
+    {
+      "name": "bridge_rejects_invalid_token",
+      "pass": true,
+      "detail": "{\"closed\":true,\"gotStatus\":false,\"timeout\":false}"
+    },
+    {
+      "name": "session_admitted_for_source_size",
+      "pass": true,
+      "detail": "Enhancing Chrome video 640×360 → 2×"
+    },
+    {
+      "name": "frame_format_matches_source_size",
+      "pass": true,
+      "detail": "surface-transfer sent=16 fps=16 rx=0/- drawn=0 cb=14 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360"
+    },
+    {
+      "name": "compare_engine_reports_comparing",
+      "pass": true,
+      "detail": "comparing=true enhancing=false status=Showing original video"
+    },
+    {
+      "name": "compare_hides_enhanced_surface",
+      "pass": true,
+      "detail": "{\"canvas\":\"hidden\",\"iframe\":\"hidden\"}"
+    },
+    {
+      "name": "compare_release_restores_presentation",
+      "pass": true,
+      "detail": "comparing=false enhancing=true presentedFPS=13.673176376608152"
+    },
+    {
+      "name": "compare_release_shows_surface",
+      "pass": true,
+      "detail": "{\"canvas\":\"visible\",\"iframe\":\"visible\"}"
+    },
+    {
+      "name": "pause_freezes_video_time",
+      "pass": true,
+      "detail": "tA=2.1915 tB=2.1915"
+    },
+    {
+      "name": "pause_keeps_session_and_surface",
+      "pass": true,
+      "detail": "surface={\"w\":1280,\"h\":720,\"css\":\"visible\",\"hash\":472247} active=532c1678-76e0-49c0-ab6d-14bcfd60c9fe"
+    },
+    {
+      "name": "seek_while_paused_updates_surface",
+      "pass": true,
+      "detail": "target=3.6 videoTime=3.6 hash 472213->472247"
+    },
+    {
+      "name": "playback_resumes_after_seek",
+      "pass": true,
+      "detail": "sent 46->61 videoTime=3.8153"
+    },
+    {
+      "name": "playback_presents_at_10fps_after_seek",
+      "pass": true,
+      "detail": "presentedFPS=18.88475087884189"
+    },
+    {
+      "name": "playback_surface_updates_after_seek",
+      "pass": true,
+      "detail": "hash=492340"
+    },
+    {
+      "name": "no_frame_drops_after_compare_pause_seek",
+      "pass": true,
+      "detail": "offered=23 delivered=23 dropped=0"
+    }
+  ],
+  "engineLog": "/home/adib/Projects/Enhance Video/results/phase7/e2e_640_pkg_engine.log",
+  "chromeLog": "/home/adib/Projects/Enhance Video/results/phase7/e2e_640_pkg_chrome.log",
+  "tokenLength": 64,
+  "calibrationMode": "calibrated",
+  "browser": "Chrome/159.0.8154.112",
+  "extensionId": "pbkaliphalhpigfpnbopaajlmkpnhaoc",
+  "initialProbe": {
+    "stats": "port sent=1 fps=1 rx=0/- drawn=0 cb=0 inflight=1 copy=0.1ms buf=0kB err=0 I420 640x360",
+    "surface": true,
+    "videoPaused": false,
+    "videoTime": 0.2508,
+    "videoW": 640,
+    "videoH": 360
+  },
+  "finalProbe": {
+    "stats": "surface-transfer sent=16 fps=16 rx=0/- drawn=0 cb=14 inflight=1 copy=0.3ms buf=0kB err=0 I420 640x360",
+    "surface": true,
+    "videoPaused": false,
+    "videoTime": 0.7624,
+    "videoW": 640
+  },
+  "probeHistory": [],
+  "surfaceTargetUrl": "chrome-extension://pbkaliphalhpigfpnbopaajlmkpnhaoc/surface.html#532c1678-76e0-49c0-ab6d-14bcfd60c9fe",
+  "surface": {
+    "w": 1280,
+    "h": 720,
+    "ready": true,
+    "lastHash": 471166
+  },
+  "engineStatus": {
+    "activeSession": "532c1678-76e0-49c0-ab6d-14bcfd60c9fe",
+    "enhancing": true,
+    "presentedFPS": 15.955703759267816,
+    "processingMilliseconds": 74.04164502650883,
+    "status": "Enhancing Chrome video 640×360 → 2×",
+    "stats": "16 fps presented · 74 ms p95"
+  },
+  "bridgeDelivery": {
+    "offeredFPS": 22,
+    "deliveredFPS": 22,
+    "dropped": 0,
+    "unmatched": 0
+  },
+  "extended": {
+    "authReject": {
+      "closed": true,
+      "gotStatus": false,
+      "timeout": false
+    },
+    "compare": {
+      "on": {
+        "comparing": true,
+        "enhancing": false,
+        "status": "Showing original video",
+        "hidden": {
+          "canvas": "hidden",
+          "iframe": "hidden"
+        }
+      },
+      "off": {
+        "comparing": false,
+        "enhancing": true,
+        "presentedFPS": 13.673176376608152,
+        "shown": {
+          "canvas": "visible",
+          "iframe": "visible"
+        }
+      }
+    },
+    "pauseSeek": {
+      "duration": 6,
+      "targetTime": 3.6,
+      "paused": {
+        "videoTime": 2.1915,
+        "surface": {
+          "w": 1280,
+          "h": 720,
+          "css": "visible",
+          "hash": 472247
+        }
+      },
+      "seeked": {
+        "videoTime": 3.6,
+        "surface": {
+          "w": 1280,
+          "h": 720,
+          "css": "visible",
+          "hash": 472247
+        }
+      },
+      "resumed": {
+        "sentBefore": 46,
+        "sent": 61,
+        "videoTime": 3.8153,
+        "presentedFPS": 18.88475087884189,
+        "surface": {
+          "w": 1280,
+          "h": 720,
+          "css": "visible",
+          "hash": 492340
+        }
+      },
+      "delivery": {
+        "offered": 23,
+        "delivered": 23,
+        "dropped": 0,
+        "unmatched": 0
+      }
+    }
+  },
+  "screenshot": "results/phase7/e2e_640_pkg.png",
+  "screenshotBytes": 491608,
+  "ok": true,
+  "finishedAt": "2026-12-24T08:15:04.185Z",
+  "engineLogTail": "ngine] OpenCL kernel ready: cdef_filter\n[clarit-engine] OpenCL kernel ready: grade_chroma\n[clarit-engine] OpenCL kernel ready: oklab_chroma\n[clarit-engine] OpenCL kernel ready: apply_luma_gain\n[clarit-engine] OpenCL kernel ready: nv12_to_rgb\n[clarit-engine] OpenCL kernel ready: pre_unshuffle\n[clarit-engine] OpenCL kernel ready: resize_rgb\n[clarit-engine] OpenCL kernel ready: rgb_to_nv12\n[clarit-engine] Browser bridge listening on ws://127.0.0.1:47811\n[clarit-engine] D-Bus UI service registered on session bus (org.lucid.Engine)\n[clarit-engine] Bridge token issuer on http://127.0.0.1:47812/token\n[clarit-engine] clarit-engine ready (bridge=47811, token=47812)\n[clarit-engine] Bridge: browser authenticated\n[clarit-engine] session 532c1678: chrome video 640x360 (page-decoded)\n[clarit-engine] pipeline stages: 640x360 -> rung 640x360 -> 1280x720\n[clarit-engine] Bridge: browser authenticated\n[clarit-engine] compiled lucidnano_640x360 (fp16) on GPU [remote] [pre-unshuffle]\n[clarit-engine] pipeline produced first frame\n[clarit-engine] bridge offered=10fps delivered=9 dropped=0 unmatched=0\n[clarit-engine] Bridge: browser authenticated\n[clarit-engine] bridge offered=22fps delivered=22 dropped=0 unmatched=0\n[clarit-engine] Bridge: rejected handshake\n[clarit-engine] bridge offered=12fps delivered=12 dropped=0 unmatched=0\n[clarit-engine] bridge offered=5fps delivered=5 dropped=0 unmatched=0\n[clarit-engine] bridge offered=23fps delivered=23 dropped=0 unmatched=0\n[clarit-engine] shutting down\n"
+}

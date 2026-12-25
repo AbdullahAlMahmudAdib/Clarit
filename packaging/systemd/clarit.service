@@ -1,0 +1,14 @@
+[Unit]
+Description=Clarit AI video enhancement engine
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/clarit-engine --models=/usr/share/clarit/models/openvino --shaders=/usr/share/clarit/shaders
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

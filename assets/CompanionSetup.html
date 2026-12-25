@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect Clarit</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{max-width:620px;margin:10vh auto;padding:32px}
+h1{font-size:42px;letter-spacing:-1.5px;line-height:1.1}
+h2{font-size:19px;margin-top:36px}
+p{opacity:.8}
+code{font-size:14px}
+a{color:#28a992}
+.badge{color:#28a992;font-size:12px;letter-spacing:2px}
+li{margin:10px 0}
+</style>
+<div class="badge">CLARIT · BROWSER COMPANION</div>
+<h1>Your video.<br>A little more clarity.</h1>
+<p>Clarit enhances supported, unprotected 144p–480p SDR video on Linux. Your video stays on your machine.</p>
+
+<h2>Chrome or Microsoft Edge</h2>
+<ol>
+  <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code>.</li>
+  <li>Enable Developer mode, choose <strong>Load unpacked</strong>, and select the <code>clarit-companion</code> folder from the Clarit release ZIP or <code>/usr/share/clarit/extension</code> after installing the Debian package.</li>
+  <li>Reload your video tab. Turn Clarit on in the Clarit panel or tray menu.</li>
+</ol>
+
+<h2>While you watch</h2>
+<p>Choose Clean, Subtle, Standard, or Strong, and hold <strong>See original</strong> in the Clarit panel to compare. Turning Clarit off stops frame capture and removes its enhanced surface. Protected video, HDR, and sources outside the supported range remain with the browser.</p>
+
+<h2>Wayland and X11</h2>
+<p>Browser-drawn enhancement works with Chrome and Edge through the companion extension. The X11 screen-capture fallback works for X11/XWayland windows only; native Wayland capture and overlay are not supported in this release.</p>
+</html>

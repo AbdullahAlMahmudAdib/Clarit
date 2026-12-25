@@ -6,7 +6,7 @@
 // frames and a changing surface canvas, then saves evidence. All owned
 // processes are cleaned up. The canonical screenshot is only replaced on a
 // fully successful run; failures never overwrite it.
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -16,22 +16,36 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const FIXTURE_DIR = path.join(ROOT, "tests/extension-fixture");
-const EXTENSION_DIR = path.join(ROOT, "upstream/BrowserExtension");
-const ENGINE_BIN = path.join(ROOT, "build/lucid-engine");
+const EXTENSION_DIR = process.env.CLARIT_EXTENSION_DIR
+  ? path.resolve(process.env.CLARIT_EXTENSION_DIR)
+  : path.join(ROOT, "upstream/BrowserExtension");
+const ENGINE_BIN = process.env.CLARIT_ENGINE_BIN
+  ? path.resolve(process.env.CLARIT_ENGINE_BIN)
+  : path.join(ROOT, "build/clarit-engine");
 const RES = process.argv[2] || "480";
 const TIMEOUT_S = Number(process.argv[3] || 35);
-const EXPECTED_EXTENSION_ID = "naoomecfeklkgnakkadbddgalpoaafib";
+const EXPECTED_EXTENSION_ID = process.env.CLARIT_EXPECTED_EXTENSION_ID || "naoomecfeklkgnakkadbddgalpoaafib";
 const STAMP = `${process.pid}-${Date.now()}`;
-const PROFILE_DIR = `/tmp/opencode/phase55-e2e-chrome-${STAMP}`;
-const ENGINE_LOG = "/tmp/opencode/phase55-e2e-engine.log";
-const CHROME_LOG = "/tmp/opencode/phase55-e2e-chrome.log";
-const SCREENSHOT = path.join(ROOT, "results/phase2_extension.png");
-const RESULT_PATH = path.join(ROOT, "results/phase55_e2e.json");
+const PROFILE_DIR = process.env.CLARIT_E2E_PROFILE || `/tmp/opencode/phase55-e2e-chrome-${STAMP}`;
+const ENGINE_LOG = process.env.CLARIT_E2E_ENGINE_LOG || "/tmp/opencode/phase55-e2e-engine.log";
+const CHROME_LOG = process.env.CLARIT_E2E_CHROME_LOG || "/tmp/opencode/phase55-e2e-chrome.log";
+const SCREENSHOT = process.env.CLARIT_E2E_SCREENSHOT
+  ? path.resolve(process.env.CLARIT_E2E_SCREENSHOT)
+  : path.join(ROOT, "results/phase2_extension.png");
+const RESULT_PATH = process.env.CLARIT_E2E_RESULT
+  ? path.resolve(process.env.CLARIT_E2E_RESULT)
+  : path.join(ROOT, "results/phase55_e2e.json");
+const EXTENDED_CHECKS = process.env.CLARIT_PHASE4_EXTENDED === "1";
 const SERVER_PORT = 8799;
 const BRIDGE_PORT = 47811;
 const TOKEN_PORT = 47812;
 const CDP_PORT = 9222;
 const EXPECTED_ID = EXPECTED_EXTENSION_ID;
+const RES_MAP = {
+  "480": { inW: 480, inH: 270, outW: 960, outH: 540 },
+  "640": { inW: 640, inH: 360, outW: 1280, outH: 720 },
+};
+const EXPECT = RES_MAP[RES] || { inW: 480, inH: 270, outW: 960, outH: 540 };
 
 const checks = [];
 const result = { res: RES, timeoutSeconds: TIMEOUT_S, startedAt: new Date().toISOString(), checks };
@@ -157,7 +171,8 @@ async function httpGet(url, timeoutMs = 3000) {
 function startEngine() {
   const fd = fs.openSync(ENGINE_LOG, "w");
   engineLogFd = fd;
-  const env = { ...process.env, LUCID_EPHEMERAL: "1", LUCID_DEBUG: "1",
+  // Calibrated mode by default (respects LUCID_EPHEMERAL only if externally set).
+  const env = { ...process.env, LUCID_DEBUG: "1",
     LUCID_BRIDGE_PORT: String(BRIDGE_PORT), LUCID_TOKEN_PORT: String(TOKEN_PORT) };
   const child = spawn(ENGINE_BIN, [], {
     cwd: ROOT, env, detached: true, stdio: ["ignore", fd, fd],
@@ -299,8 +314,19 @@ async function main() {
   const token = tokenResp.text.trim();
   result.tokenLength = token.length;
   check("engine_token_ready", /^[0-9a-f]{64}$/.test(token), `len=${token.length}`);
-  const engineReady = await waitFor(() => readTail(ENGINE_LOG, 8000).includes("lucid-engine ready"), 10000, 200, "engine ready log");
+  const engineReady = await waitFor(() => readTail(ENGINE_LOG, 8000).includes("clarit-engine ready"), 10000, 200, "engine ready log");
   check("engine_ready_log", Boolean(engineReady));
+  if (process.env.LUCID_EPHEMERAL !== "1") {
+    const calReady = await waitFor(() => {
+      const t = readTail(ENGINE_LOG, 16000);
+      return /device calibration (loaded|measured and saved)/.test(t) ? t : null;
+    }, 45000, 300, "device calibration ready");
+    const calLine = (calReady.match(/\[clarit-engine\] device calibration .*$/m) || [""])[0];
+    result.calibrationMode = "calibrated";
+    check("calibrated_mode_ready", Boolean(calLine), calLine);
+  } else {
+    result.calibrationMode = "ephemeral";
+  }
 
   chrome = startChrome();
   const version = await waitFor(async () => {
@@ -331,6 +357,15 @@ async function main() {
   const navUrl = `http://127.0.0.1:${SERVER_PORT}/?v=${RES}`;
   const nav = await browser.send("Page.navigate", { url: navUrl }, sid);
   check("page_navigation_accepted", !nav.errorText, `url=${navUrl}${nav.errorText ? ` error=${nav.errorText}` : ""}`);
+  // The extension only captures from a visible page (visibilityState gate);
+  // on Wayland a freshly opened window can start occluded behind other
+  // windows, which throttles capture to ~1 fps. bringToFront makes the
+  // test page the active, visible window. Assertions unchanged.
+  try { await browser.send("Page.bringToFront", {}, sid); } catch {}
+  // Occluded Wayland windows report visibilityState=hidden even after
+  // bringToFront; forcing the web lifecycle to active overrides that gate
+  // for this test page (measurement surface unchanged).
+  try { await browser.send("Page.setWebLifecycleState", { state: "active" }, sid); } catch {}
 
   async function evalPage(expression) {
     const r = await browser.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sid);
@@ -342,12 +377,12 @@ async function main() {
     const raw = await evalPage("window.__probe ? JSON.stringify(window.__probe()) : ''");
     if (!raw) return null;
     const p = JSON.parse(raw);
-    if (!(p && p.videoW > 0)) return null;
+    if (!(p && p.videoW > 0 && p.videoPaused === false)) return null;
     const vh = await evalPage("document.getElementById('v')?.videoHeight || 0");
     return { ...p, videoH: vh };
-  }, 15000, 300, "fixture page probe/video metadata");
+  }, 15000, 300, "fixture page probe/video playback");
   result.initialProbe = probe0;
-  check("fixture_page_loaded", probe0.videoW === 480 && probe0.videoH === 270 && probe0.videoPaused === false,
+  check("fixture_page_loaded", probe0.videoW === EXPECT.inW && probe0.videoH === EXPECT.inH && probe0.videoPaused === false,
     `video=${probe0.videoW}x${probe0.videoH} paused=${probe0.videoPaused}`);
 
   const contentMarker = await waitFor(async () => {
@@ -381,11 +416,11 @@ async function main() {
     return r.result?.value;
   }
   const surfaceInfo = await waitFor(async () => {
-    const raw = await evalSurface("JSON.stringify((()=>{const c=document.getElementById('surface'); if(!c) return null; return {w:c.width,h:c.height,ready:c.width>=480&&c.height>=270};})())");
+    const raw = await evalSurface(`JSON.stringify((()=>{const c=document.getElementById('surface'); if(!c) return null; return {w:c.width,h:c.height,ready:c.width===${EXPECT.outW}&&c.height===${EXPECT.outH}};})())`);
     const info = raw ? JSON.parse(raw) : null;
     return info && info.ready ? info : null;
   }, 15000, 300, "surface canvas enhanced size");
-  check("surface_canvas_sized", surfaceInfo.w >= 480 && surfaceInfo.h >= 270, `${surfaceInfo.w}x${surfaceInfo.h}`);
+  check("surface_canvas_sized", surfaceInfo.w === EXPECT.outW && surfaceInfo.h === EXPECT.outH, `${surfaceInfo.w}x${surfaceInfo.h}`);
   const hashExpr = "JSON.stringify((()=>{const c=document.getElementById('surface'); if(!c) return null; const g=c.getContext('2d'); const d=g.getImageData(0,0,Math.min(c.width,64),Math.min(c.height,64)).data; let s=0; for(let i=0;i<d.length;i+=4) s=(s+d[i]+d[i+1]+d[i+2])%1000003; return {w:c.width,h:c.height,hash:s};})())";
   let lastHash = null;
   const painted = await waitFor(async () => {
@@ -397,7 +432,7 @@ async function main() {
     return null;
   }, 15000, 400, "surface canvas frame change");
   result.surface = { ...surfaceInfo, lastHash: painted.hash };
-  check("surface_canvas_painted", painted.hash !== null && painted.w >= 480 && painted.h >= 270,
+  check("surface_canvas_painted", painted.hash !== null && painted.w === EXPECT.outW && painted.h === EXPECT.outH,
     `${painted.w}x${painted.h} hash=${painted.hash}`);
 
   // Native engine status proves bridge authentication, admission, output and
@@ -408,39 +443,256 @@ async function main() {
     observerWs.onerror = () => reject(new Error("bridge observer connect failed"));
   });
   observerWs.send(JSON.stringify({ type: "hello", token }));
-  let status = null;
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("bridge status timeout")), 20000);
-    observerWs.onmessage = (ev) => {
-      if (typeof ev.data !== "string") return;
-      let j;
-      try { j = JSON.parse(ev.data); } catch { return; }
-      if (j.type !== "status") return;
-      status = j;
-      if (j.activeSession && j.enhancing && (j.presentedFPS || 0) >= 10) {
-        clearTimeout(timer); resolve();
+  let latestObserverStatus = null;
+  const observerWaiters = [];
+  observerWs.onmessage = (ev) => {
+    if (typeof ev.data !== "string") return;
+    let j;
+    try { j = JSON.parse(ev.data); } catch { return; }
+    if (j.type !== "status") return;
+    latestObserverStatus = j;
+    for (let i = observerWaiters.length - 1; i >= 0; --i) {
+      const w = observerWaiters[i];
+      if (w.pred(j)) {
+        observerWaiters.splice(i, 1);
+        clearTimeout(w.timer);
+        w.resolve(j);
       }
-    };
-    observerWs.onerror = () => { clearTimeout(timer); reject(new Error("bridge observer error")); };
+    }
+  };
+  const waitObserver = (pred, ms, label) => new Promise((resolve, reject) => {
+    if (latestObserverStatus && pred(latestObserverStatus)) { resolve(latestObserverStatus); return; }
+    const w = { pred, resolve };
+    w.timer = setTimeout(() => {
+      const i = observerWaiters.indexOf(w);
+      if (i >= 0) observerWaiters.splice(i, 1);
+      reject(new Error(`timeout waiting for ${label}`));
+    }, ms);
+    observerWaiters.push(w);
   });
-  result.engineStatus = {
+  let status = null;
+  try {
+    status = await waitObserver(
+      (j) => j.activeSession && j.enhancing && (j.presentedFPS || 0) >= 10,
+      20000, "enhancing status with presented fps");
+  } catch (e) {
+    log(`WARN ${e.message}; latest status=${JSON.stringify(latestObserverStatus)}`);
+  }
+  result.engineStatus = status ? {
     activeSession: status.activeSession, enhancing: status.enhancing,
     presentedFPS: status.presentedFPS, processingMilliseconds: status.processingMilliseconds,
     status: status.status, stats: status.stats,
+  } : null;
+  check("engine_status_enhancing", Boolean(status) && Boolean(status.activeSession) && status.enhancing === true,
+    status ? `status=${status.status}` : "no status received");
+  check("engine_presentation_observed", Boolean(status) && (status.presentedFPS || 0) >= 10,
+    status ? `presentedFPS=${status.presentedFPS} p50=${status.presentationP50Milliseconds}` : "no status received");
+
+  // Verify no unexpected frame drops in steady bridge delivery counters.
+  // The engine emits this line at most once per 1s delivery window, so poll
+  // briefly for a steady-state line instead of racing the window boundary.
+  // Assertion unchanged: latest line must show delivered>=10 and dropped===0
+  // (dropped_ is cumulative in the engine and never resets).
+  const deliveryRe = /bridge offered=(\d+)fps delivered=(\d+) dropped=(\d+) unmatched=(\d+)/g;
+  const scanDelivery = () => {
+    const ms = [...readTail(ENGINE_LOG, 32000).matchAll(deliveryRe)];
+    return ms.length ? ms[ms.length - 1] : null;
   };
-  check("engine_status_enhancing", Boolean(status.activeSession) && status.enhancing === true,
-    `status=${status.status}`);
-  check("engine_presentation_observed", (status.presentedFPS || 0) > 0,
-    `presentedFPS=${status.presentedFPS} p50=${status.presentationP50Milliseconds}`);
+  try {
+    await waitFor(async () => {
+      const m = scanDelivery();
+      return m && Number(m[2]) >= 10 && Number(m[3]) === 0 ? m : null;
+    }, 15000, 500, "bridge delivery counters (delivered>=10, dropped=0)");
+  } catch { /* fall through: the check below reports the actual counters */ }
+  const lastDeliv = scanDelivery();
+  const dropped = lastDeliv ? Number(lastDeliv[3]) : -1;
+  const delivered = lastDeliv ? Number(lastDeliv[2]) : 0;
+  result.bridgeDelivery = lastDeliv ? {
+    offeredFPS: Number(lastDeliv[1]), deliveredFPS: delivered,
+    dropped: dropped, unmatched: Number(lastDeliv[4]),
+  } : null;
+  check("no_unexpected_frame_drops", Boolean(lastDeliv) && delivered >= 10 && dropped === 0,
+    lastDeliv ? `offered=${lastDeliv[1]}fps delivered=${delivered}fps dropped=${dropped}` : "no delivery counters");
 
   const shot = await browser.send("Page.captureScreenshot", { format: "png" }, sid);
-  check("screenshot_captured", Boolean(shot.data), `bytes=${shot.data ? Buffer.byteLength(shot.data, "base64") : 0}`);
-  const png = Buffer.from(shot.data, "base64");
+  const png = shot.data ? Buffer.from(shot.data, "base64") : Buffer.alloc(0);
+  const validPng = png.length > 10000 && png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  check("screenshot_captured", validPng, `bytes=${png.length} pngSig=${validPng}`);
+
+  if (EXTENDED_CHECKS) {
+    result.extended = {};
+
+    // Authentication: the bridge must reject a handshake carrying a wrong token.
+    const authAttempt = await new Promise((resolve) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${BRIDGE_PORT}`);
+      let gotStatus = false, timeout = false;
+      const timer = setTimeout(() => {
+        timeout = true;
+        try { ws.close(); } catch {}
+        resolve({ closed: false, gotStatus, timeout });
+      }, 4000);
+      ws.onopen = () => { try { ws.send(JSON.stringify({ type: "hello", token: "0".repeat(64) })); } catch {} };
+      ws.onmessage = (ev) => {
+        if (typeof ev.data !== "string") return;
+        try { if (JSON.parse(ev.data).type === "status") gotStatus = true; } catch {}
+      };
+      ws.onclose = () => { clearTimeout(timer); resolve({ closed: true, gotStatus, timeout }); };
+      ws.onerror = () => {};
+    });
+    result.extended.authReject = authAttempt;
+    check("bridge_rejects_invalid_token", authAttempt.closed && !authAttempt.gotStatus && !authAttempt.timeout,
+      JSON.stringify(authAttempt));
+
+    // Session admission: the admitted status must name the real source size.
+    const admitted = await waitObserver(
+      (j) => j.activeSession && j.enhancing && typeof j.status === "string"
+        && j.status.includes(`${EXPECT.inW}×${EXPECT.inH}`),
+      8000, "admitted session status with source size");
+    check("session_admitted_for_source_size", admitted.status.includes(`${EXPECT.inW}×${EXPECT.inH}`), admitted.status);
+    check("frame_format_matches_source_size", (probe.stats || "").includes(`${EXPECT.inW}x${EXPECT.inH}`), probe.stats || "");
+
+    const probeNow = async () => {
+      const raw = await evalPage("window.__probe ? JSON.stringify(window.__probe()) : ''");
+      return raw ? JSON.parse(raw) : null;
+    };
+    const surfaceNow = async () => {
+      const raw = await evalSurface(`JSON.stringify((()=>{const c=document.getElementById('surface'); if(!c) return null; const cs=getComputedStyle(c); let hash=null; try { const g=c.getContext('2d'); const d=g.getImageData(0,0,Math.min(c.width,64),Math.min(c.height,64)).data; let s=0; for(let i=0;i<d.length;i+=4) s=(s+d[i]+d[i+1]+d[i+2])%1000003; hash=s; } catch(e) { hash='err'; } return {w:c.width,h:c.height,css:cs.visibility,hash};})())`);
+      return raw ? JSON.parse(raw) : null;
+    };
+    const iframeVisibility = async () => {
+      const raw = await evalPage("JSON.stringify((()=>{const f=document.querySelector('iframe[data-lucid]'); return {iframe: f ? getComputedStyle(f).visibility : null};})())");
+      return raw ? JSON.parse(raw) : null;
+    };
+
+    // Compare: hold-to-see-original hides the enhanced surface on the browser
+    // side (canvas + iframe) and flips the engine's enhancing/comparing state;
+    // releasing restores enhancement and presentation.
+    const gdbus = (...args) => execFileSync("gdbus",
+      ["call", "--session", "--dest", "org.lucid.Engine", "--object-path", "/org/lucid/Engine",
+        "--method", ...args],
+      { encoding: "utf8", timeout: 5000 }).trim();
+    gdbus("org.lucid.Engine.SetComparing", "true");
+    const cmpOn = await waitObserver((j) => j.comparing === true && j.enhancing === false,
+      6000, "comparing=true status");
+    check("compare_engine_reports_comparing", cmpOn.comparing === true && cmpOn.enhancing === false,
+      `comparing=${cmpOn.comparing} enhancing=${cmpOn.enhancing} status=${cmpOn.status}`);
+    let hiddenState = null;
+    try {
+      await waitFor(async () => {
+        const s = await surfaceNow();
+        const f = await iframeVisibility();
+        if (!s || !f) return null;
+        hiddenState = { canvas: s.css, iframe: f.iframe };
+        return s.css === "hidden" && f.iframe === "hidden" ? hiddenState : null;
+      }, 6000, 200, "surface hidden while comparing");
+    } catch {}
+    check("compare_hides_enhanced_surface",
+      Boolean(hiddenState) && hiddenState.canvas === "hidden" && hiddenState.iframe === "hidden",
+      JSON.stringify(hiddenState));
+    gdbus("org.lucid.Engine.SetComparing", "false");
+    const cmpOff = await waitObserver(
+      (j) => j.comparing === false && j.enhancing === true && (j.presentedFPS || 0) >= 10,
+      15000, "enhancement restored after compare");
+    let shownState = null;
+    try {
+      await waitFor(async () => {
+        const s = await surfaceNow();
+        const f = await iframeVisibility();
+        if (!s || !f) return null;
+        shownState = { canvas: s.css, iframe: f.iframe };
+        return s.css !== "hidden" && f.iframe !== "hidden" ? shownState : null;
+      }, 8000, 200, "surface visible after compare release");
+    } catch {}
+    check("compare_release_restores_presentation",
+      cmpOff.comparing === false && cmpOff.enhancing === true && (cmpOff.presentedFPS || 0) >= 10,
+      `comparing=${cmpOff.comparing} enhancing=${cmpOff.enhancing} presentedFPS=${cmpOff.presentedFPS}`);
+    check("compare_release_shows_surface",
+      Boolean(shownState) && shownState.canvas !== "hidden" && shownState.iframe !== "hidden",
+      JSON.stringify(shownState));
+    result.extended.compare = {
+      on: { comparing: cmpOn.comparing, enhancing: cmpOn.enhancing, status: cmpOn.status, hidden: hiddenState },
+      off: { comparing: cmpOff.comparing, enhancing: cmpOff.enhancing, presentedFPS: cmpOff.presentedFPS, shown: shownState },
+    };
+
+    // Pause, seek while paused, and resume playback.
+    await evalPage("document.getElementById('v').pause(); true");
+    const pausedProbe = await waitFor(async () => {
+      const p = await probeNow();
+      return p && p.videoPaused === true ? p : null;
+    }, 4000, 100, "video paused");
+    const pauseA = { probe: pausedProbe, surface: await surfaceNow() };
+    await sleep(1500);
+    const pauseB = { probe: await probeNow(), surface: await surfaceNow(), status: latestObserverStatus };
+    check("pause_freezes_video_time",
+      Math.abs((pauseB.probe.videoTime || 0) - (pauseA.probe.videoTime || 0)) < 0.05,
+      `tA=${pauseA.probe.videoTime} tB=${pauseB.probe.videoTime}`);
+    check("pause_keeps_session_and_surface",
+      Boolean(pauseB.surface) && pauseB.surface.hash !== null
+        && Boolean(pauseB.status) && Boolean(pauseB.status.activeSession),
+      `surface=${JSON.stringify(pauseB.surface)} active=${pauseB.status && pauseB.status.activeSession}`);
+
+    const duration = Number(await evalPage("document.getElementById('v').duration || 0"));
+    const targetTime = Math.max(0.5, Math.round((duration || 2) * 0.6 * 100) / 100);
+    await evalPage(`(()=>{const v=document.getElementById('v'); v.currentTime=${targetTime}; return v.currentTime;})()`);
+    const seekedState = await waitFor(async () => {
+      const p = await probeNow();
+      const s = await surfaceNow();
+      if (p && Math.abs((p.videoTime || 0) - targetTime) < 0.75 && s && s.hash !== pauseA.surface.hash)
+        return { probe: p, surface: s };
+      return null;
+    }, 10000, 250, "seek while paused updates surface");
+    check("seek_while_paused_updates_surface",
+      Boolean(seekedState) && seekedState.surface.hash !== pauseA.surface.hash,
+      `target=${targetTime} videoTime=${seekedState && seekedState.probe.videoTime} hash ${pauseA.surface.hash}->${seekedState && seekedState.surface.hash}`);
+
+    const sentOf = (p) => Number(((p && p.stats) || "").match(/sent=(\d+)/)?.[1] || 0);
+    const sentBeforePlay = sentOf(await probeNow());
+    await evalPage("document.getElementById('v').play(); true");
+    const resumedState = await waitFor(async () => {
+      const p = await probeNow();
+      if (!p || p.videoPaused !== false) return null;
+      const sent = sentOf(p);
+      if (sent > sentBeforePlay + 2 && p.videoTime > targetTime) return { probe: p, sent };
+      return null;
+    }, 10000, 250, "playback resumes after seek");
+    const resumedStatus = await waitObserver(
+      (j) => j.activeSession && j.enhancing && (j.presentedFPS || 0) >= 10,
+      15000, "enhancing after playback resumes");
+    const resumedSurface = await waitFor(async () => {
+      const s = await surfaceNow();
+      return s && seekedState && s.hash !== seekedState.surface.hash ? s : null;
+    }, 10000, 250, "surface changes after playback resumes");
+    check("playback_resumes_after_seek",
+      resumedState.sent > sentBeforePlay + 2 && resumedState.probe.videoPaused === false,
+      `sent ${sentBeforePlay}->${resumedState.sent} videoTime=${resumedState.probe.videoTime}`);
+    check("playback_presents_at_10fps_after_seek",
+      (resumedStatus.presentedFPS || 0) >= 10, `presentedFPS=${resumedStatus.presentedFPS}`);
+    check("playback_surface_updates_after_seek",
+      Boolean(resumedSurface), `hash=${resumedSurface && resumedSurface.hash}`);
+
+    await sleep(1200);
+    const endDeliv = scanDelivery();
+    check("no_frame_drops_after_compare_pause_seek",
+      Boolean(endDeliv) && Number(endDeliv[3]) === 0,
+      endDeliv ? `offered=${endDeliv[1]} delivered=${endDeliv[2]} dropped=${endDeliv[3]}` : "no delivery counters");
+    result.extended.pauseSeek = {
+      duration, targetTime,
+      paused: { videoTime: pauseB.probe.videoTime, surface: pauseB.surface },
+      seeked: { videoTime: seekedState.probe.videoTime, surface: seekedState.surface },
+      resumed: { sentBefore: sentBeforePlay, sent: resumedState.sent, videoTime: resumedState.probe.videoTime,
+        presentedFPS: resumedStatus.presentedFPS, surface: resumedSurface },
+      delivery: endDeliv ? { offered: Number(endDeliv[1]), delivered: Number(endDeliv[2]),
+        dropped: Number(endDeliv[3]), unmatched: Number(endDeliv[4]) } : null,
+    };
+  }
+
   // Atomic replacement only after every check passed.
-  const tmp = path.join(ROOT, "results", `.phase2_extension.${process.pid}.tmp.png`);
+  const outDir = path.dirname(SCREENSHOT);
+  fs.mkdirSync(outDir, { recursive: true });
+  const tmp = path.join(outDir, `.${path.basename(SCREENSHOT)}.${process.pid}.tmp`);
   fs.writeFileSync(tmp, png);
   fs.renameSync(tmp, SCREENSHOT);
-  result.screenshot = "results/phase2_extension.png";
+  result.screenshot = path.relative(ROOT, SCREENSHOT);
   result.screenshotBytes = png.length;
   succeeded = true;
 

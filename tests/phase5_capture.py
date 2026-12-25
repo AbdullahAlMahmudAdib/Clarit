@@ -317,7 +317,7 @@ def start_engine(port, tport, log_path, extra_env=None):
     if extra_env:
         env.update(extra_env)
     f = open(log_path, "wb")
-    proc = subprocess.Popen([str(ROOT / "build/lucid-engine")], cwd=str(ROOT), env=env,
+    proc = subprocess.Popen([str(ROOT / "build/clarit-engine")], cwd=str(ROOT), env=env,
                             stdout=f, stderr=subprocess.STDOUT)
     token = None
     for _ in range(160):
@@ -343,7 +343,7 @@ def stop_proc(proc):
 def main():
     build_helper()
     subprocess.run(["pkill", "-x", "x11_test_window"], capture_output=True)
-    subprocess.run(["pkill", "-x", "lucid-engine"], capture_output=True)
+    subprocess.run(["pkill", "-x", "clarit-engine"], capture_output=True)
     time.sleep(0.3)
     helper_proc, helper_wid, geo = start_helper()
     winx, winy, winw, winh = geo["x"], geo["y"], geo["w"], geo["h"]
@@ -391,7 +391,18 @@ def main():
             check("overlay_override_redirect", stt["override_redirect"])
             n = probe.input_shape_rects(ov["id"])
             check("overlay_input_transparent", n == 0, f"input_shape_rects={n}")
-            stats = probe.image_stats(ov["id"], ov["w"], ov["h"])
+            # Poll like every other overlay check: on XWayland the freshly
+            # mapped overlay can be sampled before the compositor has
+            # realized it / the first shm put has landed, which reads black
+            # for up to ~1 s even though frames are flowing. The assertion
+            # below is unchanged: it still fails if enhanced capture pixels
+            # never appear.
+            def _enhanced_pixels():
+                st = probe.image_stats(ov["id"], ov["w"], ov["h"])
+                if st and st["std"] > 2.0 and st["mean"] > 5.0 and st["colors"] > 4:
+                    return st
+                return None
+            stats = wait_until(_enhanced_pixels, 6) or probe.image_stats(ov["id"], ov["w"], ov["h"])
             RESULTS["overlay"] = {**ov, **stt, "pixels": stats}
             okpix = bool(stats and stats["std"] > 2.0 and stats["mean"] > 5.0 and stats["colors"] > 4)
             check("overlay_pixels_enhanced", okpix, stats)

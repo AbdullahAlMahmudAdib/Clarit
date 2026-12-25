@@ -29,6 +29,9 @@ const sid = attached.result.sessionId;
 await send("Page.enable", {}, sid);
 await send("Runtime.enable", {}, sid);
 await send("Page.navigate", { url: `http://127.0.0.1:8799/?v=${resLabel}` }, sid);
+// Keep the page visible: the extension refuses to capture from a hidden
+// (occluded) document, which would throttle the benchmark to ~1 fps.
+try { await send("Page.bringToFront", {}, sid); } catch {}
 const samples = [];
 let surfSid = null;
 async function ensureSurface() {

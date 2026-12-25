@@ -12,6 +12,9 @@
 
 #include "bridge.hpp"
 #include "calibration.hpp"
+#if LUCID_HAVE_DBUS
+#include "dbus_service.hpp"
+#endif
 #include "capture.hpp"
 #include "cl_engine.hpp"
 #include "coordinator.hpp"
@@ -43,6 +46,8 @@ std::string findModelsDir(const std::string &arg) {
     if (auto e = envVar("LUCID_MODELS_DIR")) candidates.push_back(*e);
     const std::string exe = exeDir();
     candidates.push_back(exe + "/models/openvino");
+    candidates.push_back(exe + "/../share/clarit/models/openvino");
+    candidates.push_back(exe + "/share/clarit/models/openvino");
     candidates.push_back(exe + "/../share/lucid/models/openvino");
     candidates.push_back(exe + "/share/lucid/models/openvino");
     candidates.push_back("models/openvino");
@@ -59,6 +64,8 @@ std::string findShaderDir(const std::string &arg) {
     if (!arg.empty()) candidates.push_back(arg);
     if (auto e = envVar("LUCID_SHADER_DIR")) candidates.push_back(*e);
     const std::string exe = exeDir();
+    candidates.push_back(exe + "/../share/clarit/shaders");
+    candidates.push_back(exe + "/../../share/clarit/shaders");
     candidates.push_back(exe + "/../share/lucid/shaders");
     candidates.push_back(exe + "/../../engine/shaders");
     candidates.push_back(exe + "/../../../engine/shaders");
@@ -84,7 +91,7 @@ int main(int argc, char **argv) {
         else if (starts("--precision=")) precisionOpt = a.substr(12);
         else if (a == "--version" || a == "-V") showVersion = true;
         else if (a == "--help" || a == "-h") {
-            std::printf("lucid-engine 1.0.2 (Linux)\n"
+            std::printf("clarit-engine 1.0.2 (Linux)\n"
                         "  --device=auto|gpu|cpu\n"
                         "  --precision=fp16|fp32\n"
                         "  --models=DIR    OpenVINO IR directory\n"
@@ -95,7 +102,7 @@ int main(int argc, char **argv) {
             return 0;
         }
     }
-    if (showVersion) { std::printf("lucid-engine 1.0.2 (Linux)\n"); return 0; }
+    if (showVersion) { std::printf("clarit-engine 1.0.2 (Linux)\n"); return 0; }
 
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);
@@ -203,6 +210,18 @@ int main(int argc, char **argv) {
     coord = std::make_unique<Coordinator>(bridge, pipeline, calibrationPtr, &capture);
     coord->start();
     pipeline.start();
+
+#if LUCID_HAVE_DBUS
+    // Phase 6: session-bus service for the separate lucid-ui process.
+    // Non-fatal if the session bus is unavailable (headless engine).
+    std::unique_ptr<EngineDbusService> dbusService = std::make_unique<EngineDbusService>(*coord);
+    coord->setStatusListener(
+        [&dbusService](const Json &s) { if (dbusService) dbusService->notifyStatus(s); });
+    {
+        std::string derr;
+        if (!dbusService->start(derr)) logWarn("D-Bus UI service unavailable: " + derr);
+    }
+#endif
 
     TokenServer tokenServer(tokenPort, token);
     {
@@ -335,11 +354,14 @@ int main(int argc, char **argv) {
         });
     }
 
-    logInfo("lucid-engine ready (bridge=" + std::to_string(bridgePort) + ", token=" + std::to_string(tokenPort) + ")");
+    logInfo("clarit-engine ready (bridge=" + std::to_string(bridgePort) + ", token=" + std::to_string(tokenPort) + ")");
     while (!g_stop) std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
     logInfo("shutting down");
     if (calibrationThread.joinable()) calibrationThread.detach();
+#if LUCID_HAVE_DBUS
+    if (dbusService) dbusService->stop();
+#endif
     coord->stop();
     pipeline.stop();
     bridge.stop();

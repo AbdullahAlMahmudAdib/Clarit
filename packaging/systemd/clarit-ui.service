@@ -1,0 +1,15 @@
+[Unit]
+Description=Clarit control panel (GTK4/libadwaita)
+After=default.target
+Wants=clarit.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/clarit-ui
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

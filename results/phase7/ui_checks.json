@@ -1,0 +1,100 @@
+{
+  "phase": "Phase 3 / Phase 7 installed UI verification (isolated XDG, real desktop X11 backend)",
+  "artifacts_tested": {
+    "clarit_ui": "build/clarit-ui (sha256 4113d53f8bb3e4aa8b69e96035585e33d400c6a9c3a7dd314c7d72de14f1dca2 before packaging; same source as final deb)",
+    "clarit_engine": "build/clarit-engine (sha256 f3a20f9572d043ebd4f483ee4cfacfdd883c752fd07532eb6635e092824101ae incl. F-03/F-05/F-06 fixes)",
+    "env": {
+      "XDG_CONFIG_HOME": "/tmp/opencode/phase7-ui/config",
+      "XDG_STATE_HOME": "/tmp/opencode/phase7-ui/state",
+      "LUCID_DEBUG": "1",
+      "GDK_BACKEND": "x11",
+      "DISPLAY": ":0"
+    }
+  },
+  "structure": {
+    "window_title": "Clarit",
+    "header": ["Clarit", "A clearer kind of watching.", "Enhance browser video"],
+    "badges": ["READY WHEN YOU ARE", "ENHANCING LIVE", "PAUSED"],
+    "quality_presets": ["Clean", "Subtle", "Standard", "Strong"],
+    "quality_details": {
+      "Clean": "Reconstruction with the original color and contrast",
+      "Subtle": "Gentle detail and a light touch on contrast",
+      "Standard": "Balanced detail for everyday streaming",
+      "Strong": "For very soft sources"
+    },
+    "compare_button": "Hold to see original",
+    "launch_at_login": true,
+    "browser_help": ["Connect your browser", "Open companion setup"],
+    "expanders": ["Picture adjustments", "Developer controls"],
+    "footer": ["Reset", "Test Lab", "Quit"],
+    "screenshots": ["results/phase7/ui_panel.png", "results/phase7/ui_paused.png", "results/phase7/ui_debug.png"]
+  },
+  "sliders_standard_defaults": [
+    {"name": "How hard edges are pulled up", "current": 0.75, "min": 0.0, "max": 1.6},
+    {"name": "Gain on fine texture", "current": 0.0, "min": 0.0, "max": 2.0},
+    {"name": "Smooths compression blocking before scaling", "current": 0.0, "min": 0.0, "max": 0.08},
+    {"name": "Puts crushed blacks back where they belong", "current": 0.02, "min": 0.0, "max": 0.1},
+    {"name": "S-curve strength", "current": 0.2, "min": 0.0, "max": 0.5},
+    {"name": "Saturation, applied in Oklab when that stage is on", "current": 1.0, "min": 0.8, "max": 1.4}
+  ],
+  "developer_defaults": {
+    "Chroma siting": true,
+    "Motion alignment": true,
+    "Temporal": true,
+    "Oklab colour": true,
+    "Deblocking filter": false,
+    "Dering": false,
+    "Debanding": true
+  },
+  "functional_checks": {
+    "strength_presets_apply_and_persist": true,
+    "enable_switch_live_and_persist": true,
+    "slider_value_applies_live": {
+      "slider": "sharpness",
+      "set_to": 1.1,
+      "engine_value": 1.1000000238418579
+    },
+    "reset_restores_tuning_load_defaults": {
+      "sharpness": 0.2,
+      "fine": 0.25,
+      "sourceDeblock": 0.0,
+      "blackPoint": 0.02,
+      "contrast": 0.2,
+      "saturation": 1.0,
+      "stageSiting": 1.0,
+      "stageDeband": 1.0,
+      "stageOklab": 1.0,
+      "stageMotion": 1.0,
+      "stageTaa": 1.0,
+      "stageLoopFilter": 0.0,
+      "stageCdef": 0.0
+    },
+    "developer_stage_toggle": {
+      "stage": "Oklab colour",
+      "off_engine_stageOklab": 0.0,
+      "reset_engine_stageOklab": 1.0
+    },
+    "compare_hold": {
+      "method": "synthetic active session with presented acks; dbus-monitor captured StatusChanged across compare button drag",
+      "transitions": [
+        {"comparing": false, "enhancing": true},
+        {"comparing": true, "enhancing": false, "status": "Showing original video"},
+        {"comparing": false, "enhancing": true}
+      ],
+      "passed": true
+    },
+    "launch_at_login": {
+      "enabled_via_ui_click": true,
+      "enabled_systemd_status": ["enabled", "enabled"],
+      "enabled_symlinks": ["clarit.service", "clarit-ui.service"],
+      "disabled_via_ui_click": true,
+      "restored_systemd_status": ["disabled", "disabled"],
+      "restored_symlinks": []
+    }
+  },
+  "notes": [
+    "GtkSwitch requires a drag gesture under GNOME animation settings when driven by synthetic pointer input; normal click on the login switch worked, header switch toggled via drag. Functional state/persistence verified in engine D-Bus and settings.json.",
+    "ResetTuning restores Tuning::load defaults (not the selected strength preset), matching upstream behavior; recorded explicitly.",
+    "One startup UI log warning about org.lucid.Engine unavailable occurred before engine name acquisition/retry and resolved automatically; all later D-Bus calls succeeded."
+  ]
+}

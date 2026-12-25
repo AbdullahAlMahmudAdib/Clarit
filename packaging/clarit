@@ -1,0 +1,10 @@
+#!/bin/sh
+# Clarit launcher: start the user engine service, then open the control panel.
+# Falls back to launching the engine directly when no user systemd is available.
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user start --no-block clarit.service >/dev/null 2>&1 && exec clarit-ui "$@"
+fi
+if ! pgrep -x clarit-engine >/dev/null 2>&1; then
+    clarit-engine >/dev/null 2>&1 &
+fi
+exec clarit-ui "$@"

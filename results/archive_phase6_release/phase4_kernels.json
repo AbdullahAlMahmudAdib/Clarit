@@ -1,0 +1,194 @@
+{
+  "device": "Intel(R) UHD Graphics",
+  "driver": "26.05.037020",
+  "correctness": {
+    "measure_frame_128x96": {
+      "kernel": "measure_frame",
+      "got": [
+        168864,
+        63566,
+        521,
+        192
+      ],
+      "ref": [
+        168864,
+        63566,
+        521,
+        192
+      ],
+      "exact": true
+    },
+    "deblock_luma_128x96": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "hist_max": 1.2388545145292085e-07,
+      "kernel": "deblock_luma"
+    },
+    "loop_filter_luma_128x96": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "loop_filter_luma"
+    },
+    "cdef_direction_128x96": {
+      "kernel": "cdef_direction",
+      "dir_exact_frac": 1.0,
+      "var_max": 0.05078125,
+      "var_mae": 0.004453341166178386
+    },
+    "cdef_filter_128x96": {
+      "mae_255": 0.012858072916666666,
+      "max_255": 1,
+      "exact_frac": 0.9871419270833334,
+      "within1_frac": 1.0,
+      "kernel": "cdef_filter"
+    },
+    "grade_chroma_128x96": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "grade_chroma"
+    },
+    "oklab_chroma_128x96": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "oklab_chroma",
+      "gain_max": 1.0251998901367188e-05,
+      "gain_mae": 3.759050741791725e-07
+    },
+    "apply_luma_gain_128x96": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "apply_luma_gain"
+    },
+    "measure_frame_80x60": {
+      "kernel": "measure_frame",
+      "got": [
+        61057,
+        22587,
+        196,
+        70
+      ],
+      "ref": [
+        61057,
+        22587,
+        196,
+        70
+      ],
+      "exact": true
+    },
+    "deblock_luma_80x60": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "hist_max": 8.884598234892849e-08,
+      "kernel": "deblock_luma"
+    },
+    "loop_filter_luma_80x60": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "loop_filter_luma"
+    },
+    "cdef_direction_80x60": {
+      "kernel": "cdef_direction",
+      "dir_exact_frac": 1.0,
+      "var_max": 0.052734375,
+      "var_mae": 0.003914642333984375
+    },
+    "cdef_filter_80x60": {
+      "mae_255": 0.017916666666666668,
+      "max_255": 1,
+      "exact_frac": 0.9820833333333333,
+      "within1_frac": 1.0,
+      "kernel": "cdef_filter"
+    },
+    "grade_chroma_80x60": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "grade_chroma"
+    },
+    "oklab_chroma_80x60": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "oklab_chroma",
+      "gain_max": 9.5367431640625e-06,
+      "gain_mae": 3.5211442650506797e-07
+    },
+    "apply_luma_gain_80x60": {
+      "mae_255": 0.0,
+      "max_255": 0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0,
+      "kernel": "apply_luma_gain"
+    }
+  },
+  "bench_ms": {
+    "measure_640x360": {
+      "p50_ms": 0.14549499610438943,
+      "p95_ms": 0.14824600657448173
+    },
+    "deblock_640x360": {
+      "p50_ms": 0.5049910105299205,
+      "p95_ms": 0.5204259941820055
+    },
+    "loop_filter_v_640x360": {
+      "p50_ms": 0.12337398948147893,
+      "p95_ms": 0.13907899847254157
+    },
+    "cdef_direction_640x360": {
+      "p50_ms": 0.3613519947975874,
+      "p95_ms": 0.3699060180224478
+    },
+    "cdef_filter_640x360": {
+      "p50_ms": 0.3691480087582022,
+      "p95_ms": 0.38570500328205526
+    },
+    "grade_chroma_640x360": {
+      "p50_ms": 0.073611008701846,
+      "p95_ms": 0.08319300832226872
+    },
+    "oklab_chroma_640x360": {
+      "p50_ms": 0.36773900501430035,
+      "p95_ms": 0.3824640007223934
+    },
+    "apply_luma_gain_640x360": {
+      "p50_ms": 0.08943802095018327,
+      "p95_ms": 0.1078810018952936
+    },
+    "oklab_chroma_1280x720": {
+      "p50_ms": 1.0045550006907433,
+      "p95_ms": 1.0116170160472393
+    },
+    "apply_luma_gain_1280x720": {
+      "p50_ms": 0.1965189876500517,
+      "p95_ms": 0.21784601267427206
+    },
+    "grade_chroma_1280x720": {
+      "p50_ms": 0.07828499656170607,
+      "p95_ms": 0.08748698746785522
+    }
+  },
+  "chain": {
+    "chain_loop_cdef_deband_bilateral_taa": {
+      "mae_255": 0.009765625,
+      "max_255": 1,
+      "exact_frac": 0.990234375,
+      "within1_frac": 1.0
+    }
+  }
+}

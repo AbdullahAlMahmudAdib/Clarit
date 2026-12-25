@@ -1,0 +1,20 @@
+PASS 8x4 chroma bytes match upstream
+PASS 8x4 luma untouched
+PASS 8x4 dimensions preserved
+PASS 8x4 resample changes chroma data
+PASS 7x5 odd dimensions chroma bytes match upstream
+PASS 7x5 odd dimensions luma untouched
+PASS 7x5 odd dimensions dimensions preserved
+PASS 7x5 odd dimensions resample changes chroma data
+PASS 9x3 odd width chroma bytes match upstream
+PASS 9x3 odd width luma untouched
+PASS 9x3 odd width dimensions preserved
+PASS 9x3 odd width resample changes chroma data
+PASS 2x2 minimum common chroma bytes match upstream
+PASS 2x2 minimum common luma untouched
+PASS 2x2 minimum common dimensions preserved
+PASS 8x2 explicit rounded interpolation and right-edge clamp
+PASS 1x1 single chroma sample unchanged
+PASS truncated chroma plane left untouched
+PASS full 0..255 byte range matches upstream reference
+colour siting regression: 19/19 checks PASS

@@ -43,8 +43,8 @@
       "psnr_db": Infinity
     }
   },
-  "bench_nv12_to_rgb_640x360_ms": 0.34686701837927103,
-  "bench_pre_unshuffle_640x360_ms": 0.496738008223474,
-  "bench_resize_426x240_to_640x360_ms": 0.41973800398409367,
-  "bench_rgb_to_nv12_1280x720_ms": 0.39574498077854514
+  "bench_nv12_to_rgb_640x360_ms": 0.3482059692032635,
+  "bench_pre_unshuffle_640x360_ms": 0.46637002378702164,
+  "bench_resize_426x240_to_640x360_ms": 0.4203729913569987,
+  "bench_rgb_to_nv12_1280x720_ms": 0.5449140444397926
 }

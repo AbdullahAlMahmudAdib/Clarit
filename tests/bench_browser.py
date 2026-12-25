@@ -91,6 +91,8 @@ def main():
     ap.add_argument("--mode", choices=["calibrated", "ephemeral"], default="calibrated")
     ap.add_argument("--label", default="phase3")
     ap.add_argument("--extra-env", action="append", default=[])
+    ap.add_argument("--engine", default=str(ROOT / "build/clarit-engine"))
+    ap.add_argument("--extension", default=str(ROOT / "upstream/BrowserExtension"))
     args = ap.parse_args()
 
     log_path = f"/tmp/opencode/bench-engine-{args.label}-{args.res}.log"
@@ -108,7 +110,7 @@ def main():
         procs.append(p)
         return p
 
-    engine = spawn([str(ROOT / "build/lucid-engine")], cwd=str(ROOT), env=env,
+    engine = spawn([str(args.engine)], cwd=str(ROOT), env=env,
                    stdout=open(log_path, "wb"), stderr=subprocess.STDOUT)
     http = spawn([sys.executable, "-m", "http.server", "8799", "--bind", "127.0.0.1",
                   "--directory", str(ROOT / "tests/extension-fixture")],
@@ -188,7 +190,7 @@ def main():
         res_thread.start()
         node = subprocess.run(
             ["node", str(ROOT / "tests/bench_browser.mjs"), args.res, str(args.seconds),
-             str(ROOT / "upstream/BrowserExtension")],
+             str(args.extension)],
             capture_output=True, text=True, timeout=args.seconds + 60, cwd=str(ROOT))
         stop_res.set()
         observer.stop_evt.set()

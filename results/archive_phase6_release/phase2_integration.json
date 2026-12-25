@@ -1,0 +1,64 @@
+{
+  "checks": {
+    "token_extension_origin": {
+      "pass": true,
+      "detail": "len=64"
+    },
+    "token_https_origin_403": {
+      "pass": true,
+      "detail": "status=403"
+    },
+    "token_null_origin_403": {
+      "pass": true,
+      "detail": "status=403"
+    },
+    "token_missing_origin_allowed": {
+      "pass": true,
+      "detail": "status=200"
+    },
+    "bad_token_dropped": {
+      "pass": true,
+      "detail": ""
+    },
+    "status_admits_session": {
+      "pass": true,
+      "detail": "status=Connecting to video player captureInterval=0"
+    },
+    "enhanced_luce_returned": {
+      "pass": true,
+      "detail": "latency_ms=181.8"
+    },
+    "accepted_ack": {
+      "pass": true,
+      "detail": ""
+    },
+    "second_frame_enhanced": {
+      "pass": true,
+      "detail": ""
+    },
+    "engine_alive_after_garbage": {
+      "pass": true,
+      "detail": ""
+    },
+    "engine_alive_after_disconnect": {
+      "pass": true,
+      "detail": ""
+    }
+  },
+  "luce_header": {
+    "session": "phase2-test-session-0001",
+    "w": 1280,
+    "h": 720,
+    "seq": 1,
+    "ts": 1000000,
+    "captureTime": 1798060573076,
+    "format": "NV12",
+    "colorSpace": {
+      "primaries": "bt709",
+      "transfer": "bt709",
+      "matrix": "bt709",
+      "fullRange": false
+    }
+  },
+  "luce_latency_ms": 181.79821968078613
+}

@@ -253,6 +253,34 @@ std::optional<NV12Frame> convertToNV12(const DecodedFrameHeader &hdr, const uint
     return out;
 }
 
+void shiftChromaToCenter(NV12Frame &frame) {
+    const int w = frame.w, h = frame.h;
+    if (w <= 0 || h <= 0) return;
+    const int cw = (w + 1) / 2, chh = (h + 1) / 2;
+    const size_t rowBytes = static_cast<size_t>(cw) * 2;
+    if (frame.uv.size() < rowBytes * static_cast<size_t>(chh)) return;
+    std::vector<uint8_t> dst(rowBytes * static_cast<size_t>(chh));
+    for (int y = 0; y < chh; ++y) {
+        const uint8_t *src = frame.uv.data() + static_cast<size_t>(y) * rowBytes;
+        uint8_t *out = dst.data() + static_cast<size_t>(y) * rowBytes;
+        for (int x = 0; x < cw; ++x) {
+            // Upstream Swift shiftChromaToCenter: fy == y so wy == 0.
+            const float fx = std::min(static_cast<float>(cw - 1), static_cast<float>(x) + 0.25f);
+            const int x0 = static_cast<int>(fx);
+            const int x1 = std::min(cw - 1, x0 + 1);
+            const float wx = fx - static_cast<float>(x0);
+            for (int c = 0; c < 2; ++c) {
+                const float p0 = static_cast<float>(src[static_cast<size_t>(x0) * 2 + c]);
+                const float p1 = static_cast<float>(src[static_cast<size_t>(x1) * 2 + c]);
+                const float value = p0 * (1.0f - wx) + p1 * wx;
+                out[static_cast<size_t>(x) * 2 + c] = static_cast<uint8_t>(
+                    std::clamp<long>(std::lround(value), 0L, 255L));
+            }
+        }
+    }
+    frame.uv.swap(dst);
+}
+
 std::vector<float> nv12ToRgbFloat(const NV12Frame &frame) {
     const int w = frame.w, h = frame.h;
     std::vector<float> rgb(static_cast<size_t>(3) * w * h);

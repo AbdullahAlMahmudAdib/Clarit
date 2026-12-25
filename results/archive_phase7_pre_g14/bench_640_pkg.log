@@ -1,0 +1,42 @@
+{
+ "content_stats": {
+  "sent_fps_median": 32,
+  "cb_median": 31,
+  "inflight_median": 1,
+  "copy_ms_median": 0.5
+ },
+ "engine_status_steady": {
+  "presented_fps_median": 30.989623124696696,
+  "presentation_p50_ms_median": 54.199951171875,
+  "presentation_p95_ms_median": 72.10009765625,
+  "presentation_p99_ms_median": 75.5,
+  "status_text": "Enhancing Chrome video 640\u00d7360 \u2192 2\u00d7",
+  "stats_text": "31 fps presented \u00b7 76 ms p95",
+  "processing_ms_median": 24.09584179397372,
+  "source_fps_median": 30.68756596292304,
+  "output_fps_median": 30.68756596292304,
+  "enhancing_frac": 1.0,
+  "sample_windows": 23
+ },
+ "stage_profile_last_ema_ms": {
+  "preprocess": 2.5,
+  "convert_in": 0.42,
+  "infer": 23.23,
+  "convert_out": 0.63,
+  "post": 1.84,
+  "send_pack": 0.46,
+  "profile_lines": 14
+ },
+ "bridge_delivery_tail_avg": {
+  "offered_fps": 30.0,
+  "delivered_fps": 30.0,
+  "dropped_per_s": 0.0
+ },
+ "resources": {
+  "engine_cpu_pct_1core_median": 104.11540589228217,
+  "chrome_cpu_pct_1core_median": 118.67895058514613,
+  "engine_rss_mb_median": 128.032768,
+  "chrome_rss_mb_median": 1708.347392
+ }
+}
+wrote /home/adib/Projects/Enhance Video/results/phase3_browser_phase7pkg_640.json

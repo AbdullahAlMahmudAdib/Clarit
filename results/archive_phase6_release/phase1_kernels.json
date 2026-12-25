@@ -1,0 +1,80 @@
+{
+  "device": "Intel(R) UHD Graphics",
+  "driver": "26.05.037020",
+  "correctness": {
+    "deband_luma": {
+      "kernel": "deband_plane(luma)",
+      "mae_255": 8.138020833333333e-05,
+      "max_255": 1.0,
+      "exact_frac": 0.9999186197916666,
+      "within1_frac": 1.0
+    },
+    "deband_chroma": {
+      "kernel": "deband_plane(chroma)",
+      "mae_255": 0.0,
+      "max_255": 0.0,
+      "exact_frac": 1.0
+    },
+    "motion_blocks": {
+      "kernel": "motion_blocks(policy2)",
+      "disp_exact_frac": 1.0,
+      "conf_mae": 2.8424741671528864e-08,
+      "err_mae": 2.903107088059187e-09,
+      "conf_max": 1.043081283569336e-06,
+      "err_max": 2.9802322387695312e-08
+    },
+    "taa_luma": {
+      "kernel": "taa_luma",
+      "mae_255": 0.0,
+      "max_255": 0.0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0
+    },
+    "detail_enhance_luma": {
+      "kernel": "detail_enhance_luma",
+      "mae_255": 0.00016276041666666666,
+      "max_255": 1.0,
+      "exact_frac": 0.9998372395833334,
+      "within1_frac": 1.0
+    },
+    "grade_luma": {
+      "kernel": "grade_luma",
+      "mae_255": 0.0,
+      "max_255": 0.0,
+      "exact_frac": 1.0,
+      "within1_frac": 1.0
+    }
+  },
+  "bench_ms": {
+    "deband_640x360": {
+      "p50_ms": 0.22542697843164206,
+      "p95_ms": 0.24731800658628345,
+      "min_ms": 0.2184359764214605,
+      "fps_at_p50": 4436.026277587878
+    },
+    "motion_640x360": {
+      "p50_ms": 0.13177000801078975,
+      "p95_ms": 0.13650301843881607,
+      "min_ms": 0.1277579867746681,
+      "fps_at_p50": 7588.980338516158
+    },
+    "taa_640x360": {
+      "p50_ms": 0.43054198613390326,
+      "p95_ms": 0.44246300240047276,
+      "min_ms": 0.39987798663787544,
+      "fps_at_p50": 2322.6538460966476
+    },
+    "detail_1280x720": {
+      "p50_ms": 1.2081209861207753,
+      "p95_ms": 1.2132269912399352,
+      "min_ms": 0.62325200997293,
+      "fps_at_p50": 827.7316688380334
+    },
+    "grade_1280x720": {
+      "p50_ms": 0.1501039951108396,
+      "p95_ms": 0.17559801926836371,
+      "min_ms": 0.14326299424283206,
+      "fps_at_p50": 6662.047863959791
+    }
+  }
+}

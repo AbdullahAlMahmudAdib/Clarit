@@ -1,0 +1,38 @@
+PASS engine_started 
+PASS window_matched_session_admitted status=Enhancing Chrome video 640×360 → 2×
+PASS log_window_matched 
+PASS six_second_fallback_overlay seconds=7.2 expected=(560, 347, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}
+PASS log_six_second_fallback 
+PASS overlay_exists_at_video_box expected=(560, 347, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}
+PASS overlay_viewable 
+PASS overlay_override_redirect 
+PASS overlay_input_transparent input_shape_rects=0
+PASS overlay_pixels_enhanced {'samples': 1125, 'mean': 118.27799235555555, 'std': 43.88212850779855, 'colors': 311}
+PASS capture_session_enhancing status=Enhancing Chrome video 640×360 → 2× outFPS=25.445447166221488
+PASS overlay_follows_video_rect expected=(530, 312, 800, 450) got={'id': '0x1400003', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 530, 'y': 312}
+PASS comparing_hides_overlay 
+PASS uncomparing_restores_overlay 
+PASS gone_stops_overlay 
+PASS gone_stops_session active=None
+PASS decoded_overlay_session_admitted 
+PASS decoded_frames_overlay_immediate seconds=0.0 overlay={'id': '0x1400002', 'title': 'lucid-overlay', 'w': 800, 'h': 450, 'x': 560, 'y': 347}
+PASS decoded_frames_no_capture_fallback 
+PASS decoded_overlay_pixels {'samples': 1125, 'mean': 127.14243928888888, 'std': 86.31837252940458, 'colors': 18}
+PASS stale_decoded_overlay_initially_visible 
+PASS stale_overlay_hides_decoded_source 
+PASS decoded_overlay_restores_after_stale 
+PASS page_drawing_hides_overlay 
+PASS log_page_drawing 
+PASS page_drawing_receives_luce 
+PASS log_overlay_fallback 
+PASS page_stopped_drawing_restores_overlay 
+PASS overlayB_gone 
+PASS decoded_drawn_needs_no_window 
+PASS log_page_decoded 
+PASS decoded_path_six_second_timeout 
+PASS unmatched_window_status status=Browser window not found active=None
+PASS engine2_started 
+PASS disabled_fallback_status status=Browser cannot provide decoded frames active=None
+PASS disabled_fallback_no_overlay 
+PASS disabled_fallback_logged 
+OVERALL: PASS -> /home/adib/Projects/Enhance Video/results/phase5_capture.json

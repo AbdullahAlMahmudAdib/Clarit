@@ -1,0 +1,118 @@
+{
+  "shape": "640x360",
+  "devices": [
+    "CPU",
+    "GPU"
+  ],
+  "configs": {
+    "cpu_fp32": {
+      "device": "CPU",
+      "ir": "fp32",
+      "config": {},
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 2.402096750975707e-05,
+        "max_abs_255": 0.00026607513427734375,
+        "psnr_db": 138.1197956840717
+      },
+      "latency_ms": {
+        "p50": 70.14254000387155,
+        "p95": 78.78906800760888,
+        "min": 68.31745197996497,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 14.25668360377033
+    },
+    "cpu_fp16": {
+      "device": "CPU",
+      "ir": "fp16",
+      "config": {},
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 2.402096750975707e-05,
+        "max_abs_255": 0.00026607513427734375,
+        "psnr_db": 138.1197956840717
+      },
+      "latency_ms": {
+        "p50": 71.93697898765095,
+        "p95": 79.33374599087983,
+        "min": 69.50645899632946,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 13.90105637007171
+    },
+    "gpu_fp32_latency": {
+      "device": "GPU",
+      "ir": "fp32",
+      "config": {
+        "PERFORMANCE_HINT": "LATENCY"
+      },
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 0.15952262731447264,
+        "max_abs_255": 1.880157470703125,
+        "psnr_db": 61.80970338677472
+      },
+      "latency_ms": {
+        "p50": 37.55868200096302,
+        "p95": 38.390881003579125,
+        "min": 35.7175079989247,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 26.6250024421613
+    },
+    "gpu_fp16_latency": {
+      "device": "GPU",
+      "ir": "fp16",
+      "config": {
+        "PERFORMANCE_HINT": "LATENCY"
+      },
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 0.15952262731447264,
+        "max_abs_255": 1.880157470703125,
+        "psnr_db": 61.80970338677472
+      },
+      "latency_ms": {
+        "p50": 37.62411201023497,
+        "p95": 38.396298012230545,
+        "min": 36.359919991809875,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 26.57870037512029
+    },
+    "gpu_fp16_latency_1stream": {
+      "device": "GPU",
+      "ir": "fp16",
+      "config": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1"
+      },
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 0.15952262731447264,
+        "max_abs_255": 1.880157470703125,
+        "psnr_db": 61.80970338677472
+      },
+      "latency_ms": {
+        "p50": 37.77037697727792,
+        "p95": 38.20237499894574,
+        "min": 35.785526008112356,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 26.475774933397798
+    },
+    "gpu_fp16_default": {
+      "device": "GPU",
+      "ir": "fp16",
+      "config": {},
+      "parity_vs_torch_fp32ref": {
+        "mae_255": 0.15952262731447264,
+        "max_abs_255": 1.880157470703125,
+        "psnr_db": 61.80970338677472
+      },
+      "latency_ms": {
+        "p50": 37.59969599195756,
+        "p95": 38.390822999645025,
+        "min": 35.644635994685814,
+        "samples": 30
+      },
+      "inference_fps_at_p50": 26.595959717703472
+    }
+  }
+}

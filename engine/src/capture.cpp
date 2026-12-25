@@ -388,6 +388,12 @@ void ScreenCapture::Impl::overlayShow(const uint8_t *bgra, int w, int h) {
                  static_cast<unsigned>(w), static_cast<unsigned>(h), False);
     if (!overlayMapped) { XMapRaised(dpy, overlay); overlayMapped = true; }
     XFlush(dpy);
+    // Publish ordering and buffer safety: XShmPutImage is asynchronous, so
+    // wait for the server to finish reading ovImg before the next frame
+    // memcpy overwrites it (F-06 tearing race). This also keeps other
+    // clients from observing a newly mapped overlay before the first put
+    // has been processed (a race the Phase 5 pixel check exposed).
+    XSync(dpy, False);
 }
 
 void ScreenCapture::Impl::overlayHideLocked() {
@@ -435,6 +441,11 @@ bool ScreenCapture::Impl::captureOne() {
         XSync(dpy, False);
     }
     if (!XShmGetImage(dpy, windowId, capImg, wx, wy, AllPlanes)) return false;
+    // MIT-SHM completion is asynchronous: the server writes the segment
+    // after XShmGetImage returns. Sync so the first frame is not read from
+    // the zero-initialised segment (black) and later frames do not lag one
+    // capture behind.
+    XSync(dpy, False);
     std::vector<uint8_t> bgra;
     if (aw != outW || ah != outH) {
         resampleBgra(reinterpret_cast<const uint8_t *>(capImg->data), aw, ah, capImg->bytes_per_line,

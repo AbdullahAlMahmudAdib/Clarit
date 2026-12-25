@@ -1,0 +1,61 @@
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=631820 comm="/tmp/opencode/final-deb-extract/usr/bin/clarit-ui" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=631828 comm="/usr/libexec/xdg-desktop-portal" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=631828 comm="/usr/libexec/xdg-desktop-portal" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gnome' requested by ':1.2' (uid=1000 pid=631828 comm="/usr/libexec/xdg-desktop-portal" label="unconfined")
+
+** (xdg-desktop-portal-gnome:631851): WARNING **: 14:19:02.384: Failed to open service channel Wayland connection, portals dialogs may missbehave (Cannot invoke method; proxy is for the well-known name org.gnome.Mutter.ServiceChannel without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag).
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.5' (uid=1000 pid=631851 comm="/usr/libexec/xdg-desktop-portal-gnome" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.gnome.Settings.GlobalShortcutsProvider' requested by ':1.5' (uid=1000 pid=631851 comm="/usr/libexec/xdg-desktop-portal-gnome" label="unconfined")
+
+** (process:631878): WARNING **: 14:19:02.605: Failed to open service channel Wayland connection, portal dialogs may misbehave (Cannot invoke method; proxy is for the well-known name org.gnome.Mutter.ServiceChannel without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag).
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.gnome.Settings.GlobalShortcutsProvider'
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gnome'
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=631828 comm="/usr/libexec/xdg-desktop-portal" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.10' (uid=1000 pid=631888 comm="/usr/libexec/xdg-desktop-portal-gtk" label="unconfined")
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[631903]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=631888 comm="/usr/libexec/xdg-desktop-portal-gtk" label="unconfined")
+dbus-daemon[631903]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Activating service name='org.freedesktop.secrets' requested by ':1.2' (uid=1000 pid=631828 comm="/usr/libexec/xdg-desktop-portal" label="unconfined")
+discover_other_daemon: 1GNOME_KEYRING_CONTROL=/run/user/1000/keyring
+dbus-daemon[631818]: [session uid=1000 pid=631818 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+PASS tray item appears on private session bus
+PASS SNI Id
+PASS SNI Title
+PASS SNI IconName
+PASS SNI Category
+PASS SNI Menu path
+PASS GetLayout revision is uint32
+PASS GetLayout root id
+PASS GetLayout children are single-wrapped variants
+PASS GetLayout item 1 label
+PASS GetLayout item 6 label
+PASS GetLayout item 7 label
+PASS GetLayout item 9 label
+PASS GetLayout item 10 label
+PASS GetLayout item 12 label
+PASS GetLayout item 14 label
+PASS GetLayout quality presets
+PASS GetLayout quality preset selection
+PASS GetLayout wire format is (ia{sv}av) inside one variant
+PASS GetGroupProperties subset ids
+PASS GetGroupProperties item 1 label
+PASS GetGroupProperties item 6 toggle state
+PASS GetGroupProperties property filter
+PASS GetGroupProperties empty ids lists all items
+PASS GetGroupProperties unknown id ignored
+PASS AboutToShow returns boolean
+PASS process alive after Event(Open panel)
+PASS process alive after unknown Event
+PASS menu properties present
+PASS Quit menu item exits cleanly
+PASS no GLib criticals or assertion failures in UI log
+tray menu regression: 31/31 checks PASS
+
+(/usr/libexec/xdg-desktop-portal:631828): xdg-desktop-portal-WARNING **: 14:19:03.821: Failed to create secret proxy: Error calling StartServiceByName for org.freedesktop.secrets: The connection is closed
+A connection to the bus can't be made
